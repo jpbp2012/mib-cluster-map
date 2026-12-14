@@ -1036,6 +1036,11 @@ elif [ "$AIRPLAY_ALLOWED" -ne 1 ]; then
         # Not "needs a port": the same build runs the map on a US A6/A7 (P3237,
         # #176); an owner reading "needs a port" waited instead (#157).
         CARPLAY_WHY="this unit's CarPlay library ($AIRPLAY_NOW bytes) is not car-tested on $TRAIN yet. It runs the CarPlay map on a US Audi A6/A7 (P3237): to try it, add CLUSTERMAP_CARPLAY_TRIAL=857727 to gal_dualscreen.conf and install again (remove the line to undo)"
+    elif [ "$AIRPLAY_NOW" = 703432 ]; then
+        # The A3/Q2/TT build checked against P5089, P5088 and P5098's firmware
+        # (profiles.conf "carplay" lines). An A3 P5153 has the P5089 gal; its
+        # CarPlay library was never sent in, so it is not listed.
+        CARPLAY_WHY="this unit's CarPlay library ($AIRPLAY_NOW bytes) is the build checked against the A3 P5089's firmware, but not listed for $TRAIN. To try it, add CLUSTERMAP_CARPLAY_TRIAL=703432 to gal_dualscreen.conf and install again (remove the line to undo), and please report the result"
     elif [ "$AIRPLAY_NOW" = 857735 ]; then
         CARPLAY_WHY="this unit's CarPlay library ($AIRPLAY_NOW bytes) is not car-tested on $TRAIN yet. It runs the CarPlay map on VW K3342 and Audi A6/A7 K3341/P3327, but left an Audi A4 K3346's CarPlay black (#14): CLUSTERMAP_CARPLAY_TRIAL=857735 tries it, as a test you can undo by removing the line"
     else
@@ -2113,6 +2118,22 @@ else
     esac
 fi
 
+# The A3 Java modules below fit one interface build (lsd.jxe of 60645336
+# bytes, checked on P5089). Another A3 train with that very build (P5153 is
+# the same gal as P5089) runs the same classes, so the build decides, not the
+# train name: a train with the profiles.conf word, or any AU37x train whose
+# lsd.jxe is that build. A different build is refused with its size shown, so
+# an owner can send it for a check.
+A3_LSD_SIZE=60645336
+a3_java_fits()
+{
+    case "$TRAIN" in
+        *_AU37x_*) ;;
+        *) train_has "$PROFILES" "$TRAIN" "$1" || return 1 ;;
+    esac
+    return 0
+}
+
 # ---- Java interface: Android Auto cover art on the A3 8V cockpit (#195) ----
 # AAcoverart_hook.jar (kashavsehra, java/androidadio) contains the optional
 # cover-art bridge and providers. A3JavaBootstrap.jar is the single listener
@@ -2130,10 +2151,10 @@ AC_WHY=
 AC_ACTIVE=0
 if [ "$AC" != 1 ]; then
     AC_WHY="off (CLUSTERMAP_AU37X_COVER=1 turns it on)"
-elif ! train_has "$PROFILES" "$TRAIN" aacover; then
+elif ! a3_java_fits aacover; then
     AC_WHY="not made for $TRAIN"
-elif [ "`file_size /ifs/lsd.jxe`" != 60645336 ]; then
-    AC_WHY="this unit's interface (lsd.jxe, `file_size /ifs/lsd.jxe` bytes) is not the 60645336-byte build it was made for"
+elif [ "`file_size /ifs/lsd.jxe`" != "$A3_LSD_SIZE" ]; then
+    AC_WHY="this unit's interface (lsd.jxe, `file_size /ifs/lsd.jxe` bytes) is not the $A3_LSD_SIZE-byte build it was made for (please send that size in an issue)"
 elif [ ! -r "$CARD_ROOT/carplay/$AC_JAR" ] || [ ! -r "$LSD_SH" ] || [ ! -r "$CARD_ROOT/lsd_jar.sh" ]; then
     AC_WHY="its files are not in this package"
 fi
@@ -2174,10 +2195,10 @@ VS_WHY=
 VS_ACTIVE=0
 if [ "$VS" != 1 ]; then
     VS_WHY="off (CLUSTERMAP_VC_VIEW_SYNC=1 turns it on)"
-elif ! train_has "$PROFILES" "$TRAIN" vcviewsync; then
+elif ! a3_java_fits vcviewsync; then
     VS_WHY="not made for $TRAIN"
-elif [ "`file_size /ifs/lsd.jxe`" != 60645336 ]; then
-    VS_WHY="this unit's interface (lsd.jxe, `file_size /ifs/lsd.jxe` bytes) is not the 60645336-byte build it was made for"
+elif [ "`file_size /ifs/lsd.jxe`" != "$A3_LSD_SIZE" ]; then
+    VS_WHY="this unit's interface (lsd.jxe, `file_size /ifs/lsd.jxe` bytes) is not the $A3_LSD_SIZE-byte build it was made for (please send that size in an issue)"
 elif [ ! -r "$CARD_ROOT/carplay/$VS_JAR" ] || [ ! -r "$LSD_SH" ] || [ ! -r "$CARD_ROOT/lsd_jar.sh" ]; then
     VS_WHY="its files are not in this package"
 fi

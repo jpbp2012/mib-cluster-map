@@ -70,6 +70,17 @@ int main(void)
     expect(fc_yield_decide(&s, 1, 100, t + 1000 + FC_YIELD_MAX_AGE_MS - 1), FC_YIELD_NONE, "measured from the jump");
     expect(fc_yield_decide(&s, 1, 100, t + 1000 + FC_YIELD_MAX_AGE_MS), FC_YIELD_EXPIRED, "expires on the monotonic clock");
 
+    /* Off files: no expiry, one start and one return per change. */
+    {
+        int off = 0;
+        expect(fc_off_decide(&off, 0), FC_YIELD_NONE, "off: no file");
+        expect(fc_off_decide(&off, 1), FC_YIELD_START, "off: file appears");
+        expect(fc_off_decide(&off, 1), FC_YIELD_NONE, "off: stays, no expiry");
+        expect(fc_off_decide(&off, 2), FC_YIELD_NONE, "off: any true value is on");
+        expect(fc_off_decide(&off, 0), FC_YIELD_RETURN, "off: file removed");
+        expect(fc_off_decide(&off, 0), FC_YIELD_NONE, "off: return once");
+    }
+
     if (fails == 0) printf("fc_yield_test: ok\n");
     return fails != 0;
 }

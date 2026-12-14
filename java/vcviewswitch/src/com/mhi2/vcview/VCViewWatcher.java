@@ -546,7 +546,75 @@ public class VCViewWatcher {
         return null;
     }
 
+    /*
+     * CLUSTERMAP_VIEW_OFF=classic|large|sport (gal_dualscreen.conf, read again
+     * when it changes): in that cockpit view the phone's map is hidden and the
+     * stock map shown, through /tmp/clustermap.off (src/fc_yield.h), so the
+     * steering-wheel VIEW button switches between the two maps. Only a file
+     * this class created is removed again; one from the green menu stays.
+     */
+    private static final File CONF = new File("/mnt/app/eso/lib/gal_dualscreen/gal_dualscreen.conf");
+    private static final File OFF = new File("/tmp/clustermap.off");
+    private static long confStamp = -1L;
+    private static String offView = "";
+    private static boolean offByView;
+
+    private static String offViewSetting() {
+        long stamp = CONF.lastModified();
+        if (stamp == confStamp) return offView;
+        confStamp = stamp;
+        String found = "";
+        java.io.BufferedReader in = null;
+        try {
+            in = new java.io.BufferedReader(new java.io.FileReader(CONF));
+            String line;
+            while ((line = in.readLine()) != null) {
+                line = line.trim();
+                if (!line.startsWith("CLUSTERMAP_VIEW_OFF")) continue;
+                int eq = line.indexOf('=');
+                if (eq < 0) continue;
+                if (!line.substring(0, eq).trim().equals("CLUSTERMAP_VIEW_OFF")) continue;
+                found = line.substring(eq + 1).trim();
+                break;
+            }
+        } catch (Throwable t) {
+        } finally {
+            if (in != null) try { in.close(); } catch (Throwable t) {}
+        }
+        if (!found.equals("classic") && !found.equals("large") && !found.equals("sport")) found = "";
+        if (!found.equals(offView)) {
+            StringBuffer m = new StringBuffer("view off setting: ");
+            m.append(found.length() == 0 ? "none" : found);
+            debugLog(m.toString());
+        }
+        offView = found;
+        return found;
+    }
+
+    private static void applyViewOff(String view) {
+        String setting = offViewSetting();
+        boolean want = setting.length() > 0 && setting.equals(view);
+        try {
+            if (want && !offByView) {
+                if (!OFF.exists()) {
+                    new FileOutputStream(OFF).close();
+                    offByView = true;
+                    debugLog("view off: map hidden in this view");
+                }
+            } else if (!want && offByView) {
+                OFF.delete();
+                offByView = false;
+                debugLog("view off: map shown again");
+            }
+        } catch (Throwable t) {
+            StringBuffer e = new StringBuffer("view off failed: ");
+            e.append(t);
+            debugLog(e.toString());
+        }
+    }
+
     private static void writeGalView(String view) {
+        if (view != null) applyViewOff(view);
         if (view == null || view.equals(lastView)) return;
         try {
             File tmp = new File("/tmp/gal_view.tmp");

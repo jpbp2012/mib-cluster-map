@@ -232,6 +232,9 @@ if [ -d "$PRELOAD_WRITE_DIR" ] || [ -f "$APP_MOUNT/eso/lib/libdmdt_flush.so" ] |
         if rm -f "$APP_MOUNT/navigation/stream-player" 2>/dev/null; then
             echo "  removed player: $APP_MOUNT/navigation/stream-player"
         fi
+        # The owner's "hide now" file (scripts/map_visibility.sh); the kept
+        # one goes with the folder below.
+        rm -f /tmp/clustermap.off 2>/dev/null
         if [ -d "$PRELOAD_WRITE_DIR" ]; then
             if rm -rf "$PRELOAD_WRITE_DIR" 2>/dev/null; then
                 echo "  removed preload copy: $PRELOAD_WRITE_DIR"

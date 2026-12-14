@@ -32,9 +32,18 @@ fc_yield_event fc_yield_decide(fc_yield_state *s, int exists, long long mtime, l
     return FC_YIELD_NONE;
 }
 
+fc_yield_event fc_off_decide(int *was_off, int off_now)
+{
+    off_now = off_now ? 1 : 0;
+    if (off_now == *was_off) return FC_YIELD_NONE;
+    *was_off = off_now;
+    return off_now ? FC_YIELD_START : FC_YIELD_RETURN;
+}
+
 #ifndef FC_YIELD_TEST
 static fc_yield_state g_yield;
 static long long g_next_poll_ms;
+static int g_off;
 
 void fc_yield_init(void)
 {
@@ -47,7 +56,7 @@ int fc_yield_poll(long long now_ms)
     struct stat st;
     int exists;
 
-    if (now_ms < g_next_poll_ms) return g_yield.yielding;
+    if (now_ms < g_next_poll_ms) return g_yield.yielding || g_off;
     g_next_poll_ms = now_ms + FC_YIELD_POLL_MS;
     exists = stat(FC_YIELD_PATH, &st) == 0;
     switch (fc_yield_decide(&g_yield, exists, exists ? (long long)st.st_mtime : 0, now_ms)) {
@@ -66,6 +75,16 @@ int fc_yield_poll(long long now_ms)
     default:
         break;
     }
-    return g_yield.yielding;
+    switch (fc_off_decide(&g_off, stat(FC_OFF_PATH, &st) == 0 || stat(FC_OFF_KEEP_PATH, &st) == 0)) {
+    case FC_YIELD_START:
+        gal_hook_log("event=focus.owner_off result=hidden fix=focus_control");
+        break;
+    case FC_YIELD_RETURN:
+        gal_hook_log("event=focus.owner_off result=shown fix=focus_control");
+        break;
+    default:
+        break;
+    }
+    return g_yield.yielding || g_off;
 }
 #endif

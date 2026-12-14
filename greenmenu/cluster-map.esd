@@ -116,6 +116,18 @@ script
     value   sys 1 0x0100 "/fs/sda0/ClusterMap/GEM/opt_carplay_on.sh"
     label   "8. CarPlay map ON (installs again, then reboot)"
 
+script
+    value   sys 1 0x0100 "/fs/sda0/ClusterMap/GEM/map_hide.sh"
+    label   "9. Hide the phone's map NOW (until reboot)"
+
+script
+    value   sys 1 0x0100 "/fs/sda0/ClusterMap/GEM/map_keep.sh"
+    label   "10. Hide the phone's map NOW and after reboots"
+
+script
+    value   sys 1 0x0100 "/fs/sda0/ClusterMap/GEM/map_show.sh"
+    label   "11. Show the phone's map again NOW"
+
 ###########################################################################################
 screen ClusterMapSupport ClusterMap
 

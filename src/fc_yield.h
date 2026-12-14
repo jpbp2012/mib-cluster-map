@@ -21,6 +21,20 @@
 #define FC_YIELD_MAX_AGE_MS  600000LL   /* 10 minutes without a touch */
 #define FC_YIELD_POLL_MS     500LL      /* stat at most this often */
 
+/*
+ * Off files: the owner hides the phone's map on the cockpit without a reboot
+ * (green menu "Hide the map now", or the cockpit VIEW button with
+ * CLUSTERMAP_VIEW_OFF on the A3 8V). While either exists the controller does
+ * what it does for the yield file: back to mode 2, the stock map, no player.
+ * Unlike the yield file they never expire, and the hook does not clear them:
+ *   FC_OFF_PATH       RAM, gone after a reboot (the VIEW button, "hide now")
+ *   FC_OFF_KEEP_PATH  on the unit's flash beside the settings: hidden across
+ *                     reboots until "Show the map" removes it
+ * Removing the file brings the map back within about a second.
+ */
+#define FC_OFF_PATH          "/tmp/clustermap.off"
+#define FC_OFF_KEEP_PATH     "/eso/lib/gal_dualscreen/clustermap.off"
+
 typedef enum {
     FC_YIELD_NONE = 0,   /* no change */
     FC_YIELD_START,      /* the file appeared: give the window up */
@@ -40,6 +54,13 @@ typedef struct fc_yield_state {
  * file at monotonic time now_ms. exists/mtime describe what stat() saw.
  */
 fc_yield_event fc_yield_decide(fc_yield_state *s, int exists, long long mtime, long long now_ms);
+
+/*
+ * The off files' decision, no file access: was_off is the last answer,
+ * off_now whether either file exists. Returns FC_YIELD_START when the map
+ * goes, FC_YIELD_RETURN when it comes back, FC_YIELD_NONE otherwise.
+ */
+fc_yield_event fc_off_decide(int *was_off, int off_now);
 
 /* Controller thread. */
 void fc_yield_init(void);              /* clear a file left from before this gal */

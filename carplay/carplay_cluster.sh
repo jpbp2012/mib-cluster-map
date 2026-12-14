@@ -23,6 +23,11 @@ PIDFILE=/tmp/carplay_cluster.pid
 PLAYER_LOG=/tmp/stream-player-carplay.log
 PLAYER_PID=
 PLAYER_START=0
+# The owner's off files (src/fc_yield.h): while one exists the CarPlay map is
+# hidden as the Android Auto one is, without a reboot.
+OFF_RAM=/tmp/clustermap.off
+OFF_KEEP=/mnt/app/eso/lib/gal_dualscreen/clustermap.off
+OFF_LOGGED=0
 
 log() { echo "carplay_cluster $*"; }
 
@@ -65,6 +70,21 @@ FAILS=0
 RETRY_AT=0
 while kill -0 "$OWNER" 2>/dev/null; do
     CUR=`cat "$STATE" 2>/dev/null`
+    if [ -f "$OFF_RAM" ] || [ -f "$OFF_KEEP" ] || [ -f /eso/lib/gal_dualscreen/clustermap.off ]; then
+        if [ $OFF_LOGGED -eq 0 ]; then
+            log "map hidden by the owner (clustermap.off)"
+            OFF_LOGGED=1
+        fi
+        [ -n "$PLAYER_PID" ] && stop_player "hidden by the owner"
+        FAILS=0
+        RETRY_AT=0
+        sleep 1
+        continue
+    fi
+    if [ $OFF_LOGGED -eq 1 ]; then
+        log "map shown again"
+        OFF_LOGGED=0
+    fi
     if [ "$CUR" = streaming ]; then
         if ! player_running; then
             if [ -n "$PLAYER_PID" ]; then

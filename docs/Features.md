@@ -24,6 +24,8 @@ Car support is a separate question: see
 | <a id="aa-map"></a>Android Auto map on the cockpit | Supported trains | On by itself | |
 | <a id="carplay-map"></a>CarPlay map on the cockpit | [CarPlay cars](FAQ.md#carplay-cars) | On by itself where the iPhone library is known | |
 | <a id="map-off"></a>Cockpit map off/on without uninstalling | All | Green menu `ClusterMapOptions` > Cluster map OFF / ON, or `GAL_DUALSCREEN_ENABLE=0` | #101 |
+| <a id="map-hide-now"></a>Hide / show the phone's map at once, no reboot (Android Auto and CarPlay; the car's own map takes the cockpit) | All | Green menu `ClusterMapOptions` > 9 (until reboot), 10 (also after reboots), 11 (show). Files `/tmp/clustermap.off`, `/eso/lib/gal_dualscreen/clustermap.off` | #101, #183 |
+| <a id="view-off"></a>Cockpit VIEW button switches between the phone's map and the car's map | A3 8V with `CLUSTERMAP_VC_VIEW_SYNC=1` (lsd.jxe 60645336 bytes: P5089, and any AU37x train with that build, e.g. P5153) | `CLUSTERMAP_VIEW_OFF=classic\|large\|sport`: the map is hidden in that view | #183 |
 | <a id="carplay-recenter"></a>CarPlay map recentred after it appears (test, not car-tested here) | CarPlay cars | `CLUSTERMAP_CARPLAY_RECENTER=1` | #290 |
 | <a id="carplay-off"></a>CarPlay stays stock (for a wireless adapter) | All | `CLUSTERMAP_CARPLAY=0` | #196, #207 |
 | <a id="keep-map-on-route"></a>The map stays when a route starts | Most trains by itself | `CLUSTERMAP_ADD_NAVIGNORE=1` elsewhere | [FAQ](FAQ.md#map-goes-on-route) |
@@ -56,7 +58,8 @@ Car support is a separate question: see
 | Feature | Cars | Notes | Issues |
 |---|---|---|---|
 | <a id="todo-audi-music"></a>Android Auto track info on the Audi cockpit | Audi | Next for the music add-on | #182 |
-| <a id="todo-map-switch"></a>Switch between the phone's map and the car's map without the green menu (steering wheel or car menu) | All | The buttons differ per car; the green-menu switch came first | #183, #23, discussion #153, discussion #166 |
+| <a id="todo-map-switch"></a>Switch between the phone's map and the car's map without the green menu (steering wheel or car menu) | All | Done at once from the green menu and the A3's VIEW button. A "Smartphone Cluster" tick box in NAV > Options > Navigation settings (as on another project's A3/Q2) needs the train's lsd.jxe: send it from ClusterMapSupport > 2 | #183, #23, discussion #153, discussion #166 |
+| <a id="todo-a3-zoom"></a>Steering-wheel zoom of the CarPlay map on the A3 8V / A4 B9 (BAP cockpits) | Audi AU37x, AUG22 | The roller arrives as `CombiBAPListener.setMapScale(int)` (aberbic's A4 B9 build); a port needs the train's lsd.jxe | #156 |
 | <a id="todo-follow-view"></a>Follow the cockpit's own view button for the per-view insets | A3 8V `P5089`: opt-in since v1.2.21 (`CLUSTERMAP_VC_VIEW_SYNC=1`, kashavsehra); other cars | Other cars being worked out | #183, #205, #253 |
 | <a id="todo-k3342-carplay-track"></a>CarPlay track info that refreshes by itself | VW `K3342` | The title changes only when you go back into the media page | #62 |
 | <a id="todo-k3342-music"></a>Android Auto track title with the turn-info build | VW `K3342` | Cover shows, title missing on one car | #65 |
