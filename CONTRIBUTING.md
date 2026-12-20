@@ -138,7 +138,9 @@ in a pull request; don't change a guard to make it pass otherwise.
 Logs get attached to public issues. No addresses, road names, routes,
 caller names or full phone numbers (log "given" and the last 3 digits), no
 VINs. Never commit run logs, state files, porting folders or photos with a
-VIN.
+VIN. Anything Save logs copies from the unit that can carry the VIN or the
+SIM's IMSI is blanked as it is collected: the Java start-up line in
+`pidin ar` has both (`-DmyAudi.VIN=`, `-DmyAudi.IMSI=`; guard 18).
 
 ### 7. Off by default; on for a train once a second car has run it
 
@@ -219,6 +221,14 @@ without them Android Auto has no cockpit interface. Rule 9 is about files
 taken from the car's firmware and about build output, not these. Don't
 delete them or add `*.jar` to `.gitignore`. `build_local.sh` and
 `tools/verify_release.py` stop when one is missing.
+
+### 15. Work that must run in every mode (guard 17)
+
+With focus control on (the default) the hook's ACK thread is never started.
+Anything every setup needs, such as the view poll behind the view button
+and the green menu, must also run where every mode passes: in
+`routeMessage`, rate-limited. v1.2.21 moved the view poll to the ACK thread
+only, and views stopped switching (#253).
 
 ## Port your own car
 

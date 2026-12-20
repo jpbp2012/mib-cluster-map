@@ -247,5 +247,21 @@ awk '$1=="train" && $2 ~ /_[0-9]$/ { print "    " $0 }' config/profiles.conf > /
 [ -s /tmp/guard16.txt ] && { cat /tmp/guard16.txt; bad "profiles.conf: a train line ends in a re-release suffix; drop it (#279)"; }
 rm -f /tmp/guard16.txt
 
+# 17. v1.2.21: the view poll (/tmp/gal_view: view button, green menu) was
+#     left only on the ACK thread, which is not started with focus control on
+#     (the default), so views stopped switching (Kash, #253). Something that
+#     must run in every mode goes where every mode passes: routeMessage.
+awk '/^void _ZN13MessageRouter12routeMessageEhRK10shared_ptrI8IoBufferE\(/ { f = 1 } f { print } f && /^}/ { exit }' src/video_sink_hook.c |
+    grep -q 'view_switch_poll()' ||
+    bad "video_sink_hook.c: routeMessage no longer polls the views; with focus control the ACK thread doesn't run (guard 17, #253)"
+
+# 18. Save logs' pidin_ar.txt held the VIN and SIM IMSI from the Java start-up
+#     line (-DmyAudi.VIN=, -DmyAudi.IMSI=), and owners attach it publicly
+#     (#277, #322). It is collected only through the redacting sed.
+awk '/^pidin ar/ { print; getline; print }' scripts/collect_logs.sh > /tmp/guard18.txt
+grep -q 'pidin ar 2>&1 | sed' /tmp/guard18.txt && grep -qF '[Vv][Ii][Nn]' /tmp/guard18.txt && grep -qF '[Ii][Mm][Ss][Ii]' /tmp/guard18.txt ||
+    bad "collect_logs.sh: pidin ar must go through the VIN/IMSI redaction (guard 18, #322)"
+rm -f /tmp/guard18.txt
+
 [ $FAIL = 0 ] && echo "regression guards ok"
 exit $FAIL

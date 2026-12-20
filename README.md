@@ -25,6 +25,7 @@ model; the full list with trains is in the FAQ):
 | SEAT | Leon / Cupra (`P4708`, `P4709`), Tarraco |
 | Skoda | Superb 3, Kodiaq (`P4526`, `P4523`) |
 | Audi | A4 B9 (EU, US, Japan; also with the colour DIS), Q5 FY, A3/S3/RS3 8V, A6/A7/RS7 C7.5 (EU, US, China, Korea, Taiwan), TT 8S, Q2, Q7 4M (China) |
+| Porsche | Panamera 971 (first car, its own settings: see the FAQ) |
 
 It installs from an SD card as a software update. No toolbox, laptop or
 command line is needed. The installer checks the unit and installs what fits
@@ -150,8 +151,30 @@ A fix of your own is even better, as a pull request.
 Read them first: the system log can contain phone names and Bluetooth
 addresses.
 
+## Promo
+
+Thanks to everyone spreading the word:
+
+- **Marco** ([machina.marco](https://www.instagram.com/reel/DhDbHODIa66)) on
+  Instagram: *Google Maps on a VW digital cockpit: free mod, built with Claude*.
+- **Lemur Logic** on YouTube:
+  [KOSTENLOS CarPlay & Android Auto Maps im Audi A6/A7 C7 - nachrüsten!](https://www.youtube.com/watch?v=Z3BlBhJ0aWg)
+  (German).
+
+Made a video or post about it? Open an issue or discussion with the link and
+it can go here.
+
 ## Credits
 
+- **Lanye-z** ([MHI2Q-CarPlay-MMI-Mirror](https://github.com/Lanye-z/MHI2Q-CarPlay-MMI-Mirror)),
+  **yuedizhibo** ([MHI2Q-CarPlay-AltScreen](https://github.com/yuedizhibo/MHI2Q-CarPlay-AltScreen))
+  and **omonob** ([VW-MHI2-Wireless-Carplay-Maps](https://github.com/omonob/VW-MHI2-Wireless-Carplay-Maps)):
+  among the first public projects to put a phone's screen or map on the
+  MHI2/MHI2Q virtual cockpit (September 2026), before this project or its
+  upstream existed. They showed it could be done. Their code isn't used here,
+  but omonob's CarPlay findings are in [CarPlay](docs/CarPlay.md), and
+  harman-f's CarPlay hook, which the CarPlay map builds on, compared its work
+  against all three.
 - **chopinwong01**: [mhi2-android-auto-video-vc](https://github.com/chopinwong01/mhi2-android-auto-video-vc),
   the hook and player this project is forked from. Its design notes and
   development story stay there.
