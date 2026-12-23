@@ -128,6 +128,14 @@ script
     value   sys 1 0x0100 "/fs/sda0/ClusterMap/GEM/map_show.sh"
     label   "11. Show the phone's map again NOW"
 
+script
+    value   sys 1 0x0100 "/fs/sda0/ClusterMap/GEM/opt_settings_on.sh"
+    label   "12. Settings page on the screen ON, test (needs reboot)"
+
+script
+    value   sys 1 0x0100 "/fs/sda0/ClusterMap/GEM/opt_settings_off.sh"
+    label   "13. Settings page on the screen OFF (needs reboot)"
+
 ###########################################################################################
 screen ClusterMapSupport ClusterMap
 

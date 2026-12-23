@@ -107,7 +107,8 @@ The unit's shell is **pdksh 5.2.14** and its toolbox is small. Read
 - The installer runs under `set -eu`. Never end a block (if, case arm, loop,
   `{ }`) with `A && B`; no `! cmd` as a statement; `${1+"$@"}` instead of
   `"$@"`; `echo` expands backslashes (`unit_shell_lint.py` E1-E7).
-- `/tmp` is RAM (`/dev/shmem`): files only, no `mkdir`, no `rename`.
+- `/tmp` is RAM (`/dev/shmem`): files only, no `mkdir`, no `rename`, in
+  scripts and in C alike: write a file in place (guard 21, #169).
 - `df` output differs between units, and a read-only image inside
   `/mnt/app/eso/lib` shows as 100 % full: pick a `df` line by its mount
   point (`free_kb` in `scripts/lib_app_mount.sh`), never by position.
@@ -152,6 +153,10 @@ car must not change anything for the others (guard 4). The words that change
 a default (`hwdecode`, `hd1080`, `aacover`, `makewindow`) are pinned to their
 trains in `tests/regression_guards.sh`: adding a train to one needs that
 train's car test.
+
+The on-screen settings page (mib-settings, its own repository) goes on only from
+its green menu switch, never from an install or update (guard 19). Change it in
+that repository; here only the pinned build moves (`thirdparty/mib-settings/PINS`).
 
 ### 8. Java add-ons
 
@@ -229,6 +234,19 @@ Anything every setup needs, such as the view poll behind the view button
 and the green menu, must also run where every mode passes: in
 `routeMessage`, rate-limited. v1.2.21 moved the view poll to the ACK thread
 only, and views stopped switching (#253).
+
+### 17. A refused picture never flips the cockpit to the stock map and back (guard 20)
+
+When the unit's decoder refuses a picture (`GAL_PLAYER_NVSS_SURVIVE`,
+#169), the player keeps the last picture and waits for the next keyframe.
+If it gives up, it switches to the stock map once and that map stays: it
+never shows the stock map for a moment and comes back, which would be
+jarring while driving. The setting stays off by default until car logs show
+it working. The decision logic lives in `player/nvss_refused.h`, and
+`tests/nvss_refused_test.c` tests it against the phones' keyframe patterns
+from testers' logs. Change the two together. The same goes for
+`GAL_PLAYER_NVSS_SPLIT` (`player/nvss_split.h`, `tests/nvss_split_test.c`):
+every piece must fit the decoder's 512,000-byte input buffer.
 
 ## Port your own car
 

@@ -702,6 +702,15 @@ fi
 if [ -n "$MAP_DM" ] && [ "$MAP_DM" != "$MAP_SIZE" ]; then
     echo "  (the display manager lists window 33 as $MAP_DM)"
 fi
+# A size chosen on purpose (the owner's GAL_PLAYER_WINDOW, or a makewindow
+# train) is kept: the player otherwise "corrects" it to the window it finds
+# at start (window_fix.sh), which on a Q7 K0730 put 1440x542 back after
+# every install (#290). window_keep holds the size; it goes with the folder
+# at uninstall.
+rm -f "$PRELOAD_WRITE_DIR/window_keep" 2>/dev/null || true
+if [ -n "$MAP_SET" ] || { [ -n "$CAR_WINDOW" ] && [ "$MAP_SIZE" = "$CAR_WINDOW" ] && train_has "$PROFILES" "$TRAIN" makewindow; }; then
+    echo "$MAP_SIZE" > "$PRELOAD_WRITE_DIR/window_keep" 2>/dev/null || true
+fi
 # The window the player found on this cockpit at an earlier start
 # (window_fix.sh saves it; #95: a Tiguan's 1010x376 never listed at install).
 MAP_SEEN=`sed -n 's/^\([0-9]*x[0-9]*\)[ 	]*$/\1/p' "$PRELOAD_WRITE_DIR/player_window" 2>/dev/null | tail -1`
@@ -1090,6 +1099,17 @@ fi
 # much larger, at the same pixel density, and the player shrinks it into the
 # window. More map, smaller everything, at a cost in decoding time: the
 # player decodes in software (#19). It replaces CLUSTERMAP_CARPLAY_SCALE.
+#
+# Trains with the "cpframe130" word (profiles.conf) get 130 and the insets
+# measured with it, in a 1010x376 window, until the owner sets any of the four
+# (CLUSTERMAP_CARPLAY_INSETS_PX counts too: its pixels are the owner's picture).
+CP_DEFAULT=0
+if [ "${MAP_W}x$MAP_H" = 1010x376 ] && train_has "$PROFILES" "$TRAIN" cpframe130 &&
+   [ -z "`sed -n -e '/^CLUSTERMAP_CARPLAY_SCALE=/p' -e '/^CLUSTERMAP_CARPLAY_FRAME_SCALE=/p' \
+        -e '/^CLUSTERMAP_CARPLAY_INSETS=/p' -e '/^CLUSTERMAP_CARPLAY_INSETS_PX=/p' \
+        "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null`" ]; then
+    CP_DEFAULT=1
+fi
 CP_SCALE=`sed -n 's/^CLUSTERMAP_CARPLAY_SCALE=\([0-9]*\)[ 	]*$/\1/p' \
     "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
 case "$CP_SCALE" in
@@ -1102,6 +1122,7 @@ CP_FRAME=`sed -n 's/^CLUSTERMAP_CARPLAY_FRAME_SCALE=\([0-9]*\)[ 	]*$/\1/p' \
 case "$CP_FRAME" in
     '') CP_FRAME=100 ;;
 esac
+if [ "$CP_DEFAULT" -eq 1 ]; then CP_FRAME=130; fi
 [ "$CP_FRAME" -gt 200 ] && CP_FRAME=200
 CP_W=$MAP_W; CP_H=$MAP_H
 # Even sizes: H.264 frames are encoded in 2x2 chroma blocks.
@@ -1158,6 +1179,9 @@ if [ "$CARPLAY_OK" -eq 1 ]; then
         "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
     if [ -n "$INSETS" ]; then
         echo "CarPlay map: insets from CLUSTERMAP_CARPLAY_INSETS"
+    elif [ "$CP_DEFAULT" -eq 1 ]; then
+        INSETS="123 161 290 291"
+        echo "CarPlay map: picture size and insets are the tested default on $TRAIN (CLUSTERMAP_CARPLAY_FRAME_SCALE=100 turns them off)"
     else
         INSETS=`sed -n 's/^GAL_SECONDARY_INSETS=\([0-9]*\),\([0-9]*\),\([0-9]*\),\([0-9]*\)[ 	]*$/\1 \2 \3 \4/p' \
             "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
@@ -1177,6 +1201,18 @@ if [ "$CARPLAY_OK" -eq 1 ]; then
     SAFE_B=`expr $IN_B \* $CP_H / \( 480 - $BAND_MARGIN_H \) || :`
     SAFE_X=`expr $IN_L \* $CP_W / \( 800 - $BAND_MARGIN_W \) || :`
     SAFE_R=`expr $IN_R \* $CP_W / \( 800 - $BAND_MARGIN_W \) || :`
+    # CLUSTERMAP_CARPLAY_INSETS_PX (top,bottom,left,right): CarPlay's own
+    # window pixels, used as they are. The numbers above count in Android
+    # Auto's 800x480 band, whose margins take a big bite on a wide, short
+    # cockpit (Q7 K0730 at 1440x454: 228 px of band margin, so a top inset
+    # under 114 came out as 0, #290).
+    INSETS_PX=`sed -n 's/^CLUSTERMAP_CARPLAY_INSETS_PX=\([0-9]*\),\([0-9]*\),\([0-9]*\),\([0-9]*\)[ 	]*$/\1 \2 \3 \4/p' \
+        "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+    if [ -n "$INSETS_PX" ]; then
+        set -- $INSETS_PX
+        SAFE_Y=$1; SAFE_B=$2; SAFE_X=$3; SAFE_R=$4
+        echo "CarPlay map: insets from CLUSTERMAP_CARPLAY_INSETS_PX (window pixels of ${CP_W}x${CP_H})"
+    fi
     SAFE_W=`expr $CP_W - $SAFE_X - $SAFE_R || :`
     SAFE_H=`expr $CP_H - $SAFE_Y - $SAFE_B || :`
     # echo, not printf: some units have no printf binary
@@ -1940,7 +1976,11 @@ fi
 # "navasiazoom" there adds ClusterMapNavAsiaZoom.jar instead: a copy of the
 # stock NavAsiaModelListener (tests/navasiazoom_check.sh) that logs each
 # roller step's id and sends only the roller's (model 82137 in that lsd.jxe,
-# from a car's log) to CarPlay.
+# from a car's log) to CarPlay. Trains with the VW navigation (Skoda P4526)
+# have "vwwheelzoom": ClusterMapVWWheelZoom.jar replaces the cockpit-map
+# state that gets the roller (MapViewerKombiStateVisible) with this
+# project's own, which sends single steps to CarPlay
+# (tests/vwwheelzoom_check.sh).
 #   CLUSTERMAP_CARPLAY_WHEEL_ZOOM=auto (default) | 1 | reverse | 0
 #   CLUSTERMAP_CARPLAY_WHEEL_ZOOM_ID=<number> (navasiazoom only; default 82137)
 # WHEELZOOM_TRY_SIZES: lsd.jxe builds the wheelzoom jar passed
@@ -1950,6 +1990,11 @@ fi
 # (44046185, BizzyDave #230, 2026-12-14: also the wheel keys, media and TEL
 # classes' 30 classes and 43 members looked up by name, as on K3663).
 WHEELZOOM_TRY_SIZES="44051746 44046185"
+# The same for ClusterMapVWWheelZoom.jar (VW navigation, PR #333): lsd.jxe
+# builds whose MapViewerKombiStateVisible is the same code as P4526's and that
+# pass tests/vwwheelzoom_check.sh, but no car has run yet: VW Golf P4521
+# (55840541), SEAT K4522 (55631081), Chinese VW48x P1102 (55915411).
+VW_WHEELZOOM_TRY_SIZES="55840541 55631081 55915411"
 WHEELZOOM_REVERSE=$PRELOAD_WRITE_DIR/wheel_zoom_reverse
 WHEELZOOM_ID_FILE=$PRELOAD_WRITE_DIR/wheel_zoom_id
 # CLUSTERMAP_WHEEL_KEYS (0 | log | remap, with _NEXT / _PREV model ids): the
@@ -1992,11 +2037,24 @@ if train_has "$PROFILES" "$TRAIN" wheelzoom; then
 elif train_has "$PROFILES" "$TRAIN" navasiazoom; then
     WZ_NAME=navasiazoom WHEELZOOM_JAR=ClusterMapNavAsiaZoom.jar WHEELZOOM_LSD_SIZE=43229093
     WZ_ID=${WZ_ID:-82137}
+elif train_has "$PROFILES" "$TRAIN" vwwheelzoom; then
+    WZ_NAME=vwwheelzoom WHEELZOOM_JAR=ClusterMapVWWheelZoom.jar WHEELZOOM_LSD_SIZE=55840933
+    WZ_ID=   # the roller id is for navasiazoom only
 else
     for WZ_TRY in $WHEELZOOM_TRY_SIZES; do
         if [ "$WZ_LSD" = "$WZ_TRY" ]; then
             if [ "$WZ_ASKED" = 1 ]; then
                 WZ_NAME=wheelzoom WHEELZOOM_JAR=ClusterMapWheelZoom.jar WHEELZOOM_LSD_SIZE=$WZ_TRY
+                WZ_ID=
+            else
+                WZ_TRY_NOTE="checked against this unit's interface but not yet car-tested; CLUSTERMAP_CARPLAY_WHEEL_ZOOM=1 (or reverse) in gal_dualscreen.conf to try it"
+            fi
+        fi
+    done
+    for WZ_TRY in $VW_WHEELZOOM_TRY_SIZES; do
+        if [ "$WZ_LSD" = "$WZ_TRY" ]; then
+            if [ "$WZ_ASKED" = 1 ]; then
+                WZ_NAME=vwwheelzoom WHEELZOOM_JAR=ClusterMapVWWheelZoom.jar WHEELZOOM_LSD_SIZE=$WZ_TRY
                 WZ_ID=
             else
                 WZ_TRY_NOTE="checked against this unit's interface but not yet car-tested; CLUSTERMAP_CARPLAY_WHEEL_ZOOM=1 (or reverse) in gal_dualscreen.conf to try it"
@@ -2020,7 +2078,7 @@ elif [ ! -r "$CARD_ROOT/carplay/$WHEELZOOM_JAR" ] || [ ! -r "$LSD_SH" ] || [ ! -
 fi
 # Taken out again only where this installer put it: any zoom jar but the one
 # that fits now.
-for WZ_EXTRA in wheelzoom:ClusterMapWheelZoom.jar navasiazoom:ClusterMapNavAsiaZoom.jar; do
+for WZ_EXTRA in wheelzoom:ClusterMapWheelZoom.jar navasiazoom:ClusterMapNavAsiaZoom.jar vwwheelzoom:ClusterMapVWWheelZoom.jar; do
     WZ_OLD=${WZ_EXTRA%%:*}
     WZ_OLD_JAR=${WZ_EXTRA#*:}
     WZ_OLD_MARKER=/mnt/app/eso/hmi/lsd/.aacluster_${WZ_OLD}_added
@@ -2067,7 +2125,7 @@ if [ -z "$WZ_WHY" ]; then
     fi
 else
     case "$TRAIN" in
-        *_AU57x_*) echo "CarPlay map: steering-wheel zoom not installed, $WZ_WHY." ;;
+        *_AU57x_*|*_SKG13_P4526|*_VWG13_P4521*|*_SEG11_K4522*|*_VW48x_P1102*) echo "CarPlay map: steering-wheel zoom not installed, $WZ_WHY." ;;
     esac
 fi
 
@@ -2213,6 +2271,14 @@ fi
 VS=`sed -n 's/^CLUSTERMAP_VC_VIEW_SYNC=\([a-z0-9]*\)[ 	]*$/\1/p' \
     "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
 VS_JAR=VCViewSwitch.jar
+# lsd.jxe sizes it was checked against: P5089 (Kash's A3, car-tested) and P5098
+# (Audi TT 8S, #99): every class and method it reaches is the same code on both
+# (research/tools/jar_index.py, 2026-12-22); not car-tested on the TT yet.
+vs_size_ok()
+{
+    case "$1" in 60645336|60653771) return 0 ;; esac
+    return 1
+}
 VS_MARKER=/mnt/app/eso/hmi/lsd/.aacluster_vcviewsync_added
 VS_WHY=
 VS_ACTIVE=0
@@ -2220,8 +2286,8 @@ if [ "$VS" != 1 ]; then
     VS_WHY="off (CLUSTERMAP_VC_VIEW_SYNC=1 turns it on)"
 elif ! a3_java_fits vcviewsync; then
     VS_WHY="not made for $TRAIN"
-elif [ "`file_size /ifs/lsd.jxe`" != "$A3_LSD_SIZE" ]; then
-    VS_WHY="this unit's interface (lsd.jxe, `file_size /ifs/lsd.jxe` bytes) is not the $A3_LSD_SIZE-byte build it was made for (please send that size in an issue)"
+elif ! vs_size_ok "`file_size /ifs/lsd.jxe`"; then
+    VS_WHY="this unit's interface (lsd.jxe, `file_size /ifs/lsd.jxe` bytes) is not a build it was checked against"
 elif [ ! -r "$CARD_ROOT/carplay/$VS_JAR" ] || [ ! -r "$LSD_SH" ] || [ ! -r "$CARD_ROOT/lsd_jar.sh" ]; then
     VS_WHY="its files are not in this package"
 fi

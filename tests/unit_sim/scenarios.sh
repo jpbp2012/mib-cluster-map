@@ -81,6 +81,15 @@ fi
 if [ -z "$WANT_WIN" ]; then res install.window PASS "not listed: $GOT_WIN"
 elif [ "$GOT_WIN" = "$WANT_WIN" ]; then res install.window PASS "$GOT_WIN"
 else res install.window FAIL "window $GOT_WIN (want $WANT_WIN)"; fi
+# A deliberate size is kept from the player's correction (window_keep, #290):
+# only when the owner set GAL_PLAYER_WINDOW or the train is makewindow.
+GOT_KEEP=`cat /mnt/app/eso/lib/gal_dualscreen/window_keep 2>/dev/null`
+WANT_KEEP=`echo " $CONF_EDIT " | sed -n 's/.* GAL_PLAYER_WINDOW=\([0-9]*x[0-9]*\) .*/\1/p'`
+if [ -z "$WANT_KEEP" ]; then
+    case "`cat /net/rcc/dev/shmem/version.txt`" in *_CN_AUG22_K0730*) WANT_KEEP=1440x454 ;; esac
+fi
+if [ "$GOT_KEEP" = "$WANT_KEEP" ]; then res install.window_keep PASS "${GOT_KEEP:-none}"
+else res install.window_keep FAIL "window_keep '$GOT_KEEP' (want '$WANT_KEEP')"; fi
 # CarPlay's frame is even (#301: an odd 455 made the iPhone end every session).
 SIJ=/mnt/system/etc/eso/production/smartphone_integrator.json
 CPWH="`sed -n 's/.*ALTSCREEN111_WIDTH=\([0-9]*\).*/\1/p' $SIJ | head -1` `sed -n 's/.*ALTSCREEN111_HEIGHT=\([0-9]*\).*/\1/p' $SIJ | head -1`"
@@ -151,7 +160,37 @@ done
 sh $PKG/GEM/install.sh > /tmp/gem_install.out 2>&1; echo "CODE install $?"
 if N=`shell_noise /tmp/gem_install.out`; then res gem.install.shell FAIL "`echo "$N" | head -2`"; fi
 
+# 5b. the settings page: not there after an install, on and off by its own switch, and the
+#     uninstall takes it along. Only on cards that carry it.
+L=/mnt/app/eso/hmi/lsd
+settings_there() { [ -f $L/jars/MibSettings.jar ] || [ -d $L/mibsettings ] || grep -q 'mib-settings' $L/lsd.sh; }
+if [ -d $PKG/settings ]; then
+    if settings_there; then res settings.off_by_default FAIL "installed without asking"; else res settings.off_by_default PASS -; fi
+    snap /tmp/snaps0
+    sh $PKG/GEM/opt_settings_on.sh > /tmp/gem_settings_on.out 2>&1
+    if grep -q 'not made for this firmware' /tmp/gem_settings_on.out; then
+        snap /tmp/snaps1
+        if $T/cmp -s /tmp/snaps0 /tmp/snaps1; then res settings.refused PASS -; else res settings.refused FAIL "unit files changed"; fi
+    else
+        if grep -q '^MSET_INSTALL_OK' /tmp/gem_settings_on.out && [ -f $L/mibsettings/BY_CLUSTERMAP ]; then res settings.on PASS -
+        else res settings.on FAIL "`tail -3 /tmp/gem_settings_on.out`"; fi
+        sh $PKG/GEM/opt_settings_off.sh > /tmp/gem_settings_off.out 2>&1
+        snap /tmp/snaps1
+        if settings_there; then res settings.off FAIL "still there"; else res settings.off PASS -; fi
+        $T/diff /tmp/snaps0 /tmp/snaps1 | grep '^[<>]' > /tmp/settings_diff
+        if [ -s /tmp/settings_diff ]; then res settings.restores FAIL "`$T/cut -c37- /tmp/settings_diff | $T/tr '\n' ' '`"; else res settings.restores PASS -; fi
+        # from its own card: neither the switch nor the uninstall removes it
+        mkdir -p $L/mibsettings; sh $PKG/GEM/opt_settings_off.sh > /tmp/gem_settings_own.out 2>&1
+        if [ -d $L/mibsettings ]; then res settings.own_card_kept PASS -; else res settings.own_card_kept FAIL removed; fi
+        rmdir $L/mibsettings
+        sh $PKG/GEM/opt_settings_on.sh >> /tmp/gem_settings_on.out 2>&1
+    fi
+    if N=`shell_noise /tmp/gem_settings_*.out`; then res settings.shell FAIL "`echo "$N" | head -2`"; fi
+fi
 sh $PKG/GEM/uninstall.sh > /tmp/gem_uninstall.out 2>&1; echo "CODE uninstall $?"
+if [ -d $PKG/settings ]; then
+    if settings_there; then res settings.uninstalled FAIL "left behind"; else res settings.uninstalled PASS -; fi
+fi
 if N=`shell_noise /tmp/gem_uninstall.out`; then res gem.uninstall.shell FAIL "`echo "$N" | head -2`"; fi
 
 # 6-10: every state a unit can be left in (#66). The unit is uninstalled here.
