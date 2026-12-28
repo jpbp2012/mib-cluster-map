@@ -326,8 +326,20 @@ package, so tell us how they look:
   GAL_SECONDARY_INSETS=85,75,545,545
   ```
 
-- **Per view**, with `CLUSTERMAP_VC_VIEW_SYNC=1` (above): the Large view gets
-  the width between the gauges, Classic and Sport keep the middle:
+- **Per view**, with `CLUSTERMAP_VC_VIEW_SYNC=1` (above). On `P5089` and
+  `P5153` with the centred box the installer adds this by itself when
+  neither per-view line is set: the VIEW button still changes the cockpit's
+  layout, the Large view gives Google Maps the width up to the left gauge,
+  and the box keeps its bottom and right edge, so the Google logo and the
+  arrival line stay in the same place in every view:
+
+  ```
+  GAL_SECONDARY_LARGE_INSETS=85,75,328,545
+  GAL_SECONDARY_SPORT_INSETS=85,75,545,545
+  ```
+
+  Or your own, for example the Large view between both gauges
+  (the logo then moves right in Large):
 
   ```
   GAL_SECONDARY_INSETS=85,75,545,545

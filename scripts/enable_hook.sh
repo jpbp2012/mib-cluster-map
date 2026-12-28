@@ -2592,7 +2592,35 @@ if [ -z "$VS_WHY" ]; then
             mount -ur /mnt/app 2>/dev/null || true
         fi
         echo "Virtual Cockpit view sync: on; steering-wheel VIEW button switches per-view insets automatically (after a reboot)."
-        if ! grep -q '^GAL_SECONDARY_LARGE_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null &&
+        # A3 8V P5089 / P5153 with the centred 1080p box (85,75,545,545, the
+        # auto value): the Large view gets the width up to the left gauge,
+        # with the same bottom and right edge, so the VIEW button changes
+        # Google Maps' layout while its logo (bottom right of the box) and
+        # the arrival line stay where they are. Classic and Sport keep the
+        # middle box. Only where the owner set neither per-view line.
+        VS_A3_BOX=0
+        case "$TRAIN" in
+            *_AU37x_P5089|*_AU37x_P5153)
+                if [ "$FRAME_MODE" = 1080p ] &&
+                   grep -q '^GAL_SECONDARY_INSETS=85,75,545,545[ 	]*$' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+                    VS_A3_BOX=1
+                fi ;;
+        esac
+        if [ "$VS_A3_BOX" -eq 1 ] &&
+           ! grep -q '^GAL_SECONDARY_LARGE_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null &&
+           ! grep -q '^GAL_SECONDARY_SPORT_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+            VS_RO=0
+            if mount -uw /mnt/app 2>/dev/null; then VS_RO=1; fi
+            # Sport too, as Classic: a view with no line of its own keeps
+            # whatever the last view sent (src/gal_hook.c, not_configured).
+            if { echo "GAL_SECONDARY_LARGE_INSETS=85,75,328,545"; echo "GAL_SECONDARY_SPORT_INSETS=85,75,545,545"; } \
+                   >> "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+                echo "Virtual Cockpit view sync: the Large view uses the width up to the left gauge (85,75,328,545); the Google logo and the arrival line stay where they are in every view."
+            else
+                echo "WARNING: could not write GAL_SECONDARY_LARGE_INSETS; every view keeps the middle box." >&2
+            fi
+            if [ "$VS_RO" -eq 1 ]; then mount -ur /mnt/app 2>/dev/null || true; fi
+        elif ! grep -q '^GAL_SECONDARY_LARGE_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null &&
            ! grep -q '^GAL_SECONDARY_SPORT_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
             echo "NOTE: CLUSTERMAP_VC_VIEW_SYNC=1 is on, but GAL_SECONDARY_LARGE_INSETS and"
             echo "      GAL_SECONDARY_SPORT_INSETS are still commented out in gal_dualscreen.conf."
