@@ -200,6 +200,9 @@ build_java() {
   # One shared replacement listener dispatches to either optional A3 module.
   "$ROOT/java/a3bootstrap/build.sh" "$ROOT/build"
   "$ROOT/java/vcviewswitch/build.sh" "$ROOT/build"
+  # Android Auto turns in the A3 cockpit's own turn tile, started by the same
+  # listener replacement.
+  "$ROOT/java/a3turns/build.sh" "$ROOT/build"
   if jar tf "$ROOT/build/AAcoverart_hook.jar" | grep -Fx 'de/audi/app/terminalmode/smartphone/androidauto2/AndroidAuto2ListenerDistributor.class' >/dev/null ||
      jar tf "$ROOT/build/VCViewSwitch.jar" | grep -Fx 'de/audi/app/terminalmode/smartphone/androidauto2/AndroidAuto2ListenerDistributor.class' >/dev/null; then
     echo "REJECTED: optional A3 modules must not package duplicate listener replacements" >&2
@@ -263,6 +266,9 @@ build_java() {
   ( LC_ALL=C "$ROOT/tests/bapzoom_logic_test.sh" "$ROOT/build/ClusterMapBapZoom.jar" ||
       { echo "REJECTED: tests/bapzoom_logic_test.sh failed"; exit 1; } ) > "$TL/bapzoom.log" 2>&1 &
   tpid+=($!); tname+=(bapzoom)
+  ( LC_ALL=C "$ROOT/tests/a3turns_logic_test.sh" "$ROOT/build/ClusterMapA3Turns.jar" ||
+      { echo "REJECTED: tests/a3turns_logic_test.sh failed"; exit 1; } ) > "$TL/a3turns.log" 2>&1 &
+  tpid+=($!); tname+=(a3turns)
   tfail=0
   for i in "${!tpid[@]}"; do
     if ! wait "${tpid[$i]}"; then
@@ -293,7 +299,7 @@ package() {
   wc -c < "$ROOT/tools/nvprobe/clip_800x480.h264" | tr -d ' ' > "$D/hwcheck/clip_800x480.size"
   mkdir -p "$D/carplay"
   cp "$ROOT/build/libcarplay_cluster.so" "$ROOT/build/carplay_cover" "$ROOT/carplay/carplay_cluster.sh" "$D/carplay/"
-  cp "$ROOT/build/ClusterMapWheelZoom.jar" "$ROOT/build/ClusterMapNavAsiaZoom.jar" "$ROOT/build/ClusterMapVWWheelZoom.jar" "$ROOT/build/ClusterMapGfxKeep.jar" "$ROOT/build/ClusterMapStart.jar" "$ROOT/build/ClusterMapSpeed.jar" "$ROOT/build/ClusterMapAaTouch.jar" "$ROOT/build/ClusterMapSoftkeys.jar" "$ROOT/build/ClusterMapBapZoom.jar" "$ROOT/build/AAcoverart_hook.jar" "$ROOT/build/VCViewSwitch.jar" "$ROOT/build/A3JavaBootstrap.jar" "$D/carplay/"
+  cp "$ROOT/build/ClusterMapWheelZoom.jar" "$ROOT/build/ClusterMapNavAsiaZoom.jar" "$ROOT/build/ClusterMapVWWheelZoom.jar" "$ROOT/build/ClusterMapGfxKeep.jar" "$ROOT/build/ClusterMapStart.jar" "$ROOT/build/ClusterMapSpeed.jar" "$ROOT/build/ClusterMapAaTouch.jar" "$ROOT/build/ClusterMapSoftkeys.jar" "$ROOT/build/ClusterMapBapZoom.jar" "$ROOT/build/AAcoverart_hook.jar" "$ROOT/build/VCViewSwitch.jar" "$ROOT/build/ClusterMapA3Turns.jar" "$ROOT/build/A3JavaBootstrap.jar" "$D/carplay/"
   cp "$ROOT/thirdparty/mhi2_altscreen_carplay/LICENSE" "$D/carplay/mhi2_altscreen_carplay.LICENSE"
   # The install scripts treat their own folder as the package root.
   cp "$ROOT"/scripts/enable_hook.sh "$ROOT"/scripts/disable_hook.sh "$ROOT"/scripts/collect_logs.sh \
@@ -390,7 +396,7 @@ package() {
      "$ROOT/build/nav_voice_test" >/dev/null || { echo "REJECTED: tests/nav_voice_test.c failed"; exit 1; }
   bad=$(perl -ne 'if (/\r|[^\x00-\x7F]/) { print "$ARGV\n"; close ARGV }' "$D"/*.sh "$D"/scripts/*.sh "$D"/GEM/*.sh "$D"/final/*.sh "$D"/carplay/*.sh "$S"/Custom/GreenMenu/*.esd "$D"/gal_dualscreen.conf | sort -u)
   [ -z "$bad" ] || { echo "REJECTED: CR or non-ASCII in: $bad"; exit 1; }
-  (cd "$D" && shasum -a 256 libgal_hook.so stream-player profile_check hwcheck/nvprobe hwcheck/clip_800x480.h264 profiles.conf lib/libdmdt_flush.so carplay/libcarplay_cluster.so carplay/carplay_cover carplay/ClusterMapWheelZoom.jar carplay/ClusterMapNavAsiaZoom.jar carplay/ClusterMapVWWheelZoom.jar carplay/ClusterMapGfxKeep.jar carplay/ClusterMapStart.jar carplay/ClusterMapSpeed.jar carplay/ClusterMapAaTouch.jar carplay/ClusterMapSoftkeys.jar carplay/ClusterMapBapZoom.jar carplay/AAcoverart_hook.jar carplay/VCViewSwitch.jar carplay/A3JavaBootstrap.jar > SHA256SUMS.txt)
+  (cd "$D" && shasum -a 256 libgal_hook.so stream-player profile_check hwcheck/nvprobe hwcheck/clip_800x480.h264 profiles.conf lib/libdmdt_flush.so carplay/libcarplay_cluster.so carplay/carplay_cover carplay/ClusterMapWheelZoom.jar carplay/ClusterMapNavAsiaZoom.jar carplay/ClusterMapVWWheelZoom.jar carplay/ClusterMapGfxKeep.jar carplay/ClusterMapStart.jar carplay/ClusterMapSpeed.jar carplay/ClusterMapAaTouch.jar carplay/ClusterMapSoftkeys.jar carplay/ClusterMapBapZoom.jar carplay/AAcoverart_hook.jar carplay/VCViewSwitch.jar carplay/ClusterMapA3Turns.jar carplay/A3JavaBootstrap.jar > SHA256SUMS.txt)
   python3 "$ROOT/tools/make_metainfo.py" "$S" "${RELEASE_VERSION:-$BUILD_ID}"
   VER=${RELEASE_VERSION:-$BUILD_ID}
   # The zip goes beside sdcard/, not into it: sdcard/ is what owners copy.

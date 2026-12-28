@@ -1378,6 +1378,43 @@ if [ "$CARPLAY_OK" -eq 1 ] &&
     fi
 fi
 
+# CLUSTERMAP_TURNS: whose turn instructions the cockpit shows.
+#   phone  the phone's own card in its map (shipped; nothing changes)
+#   both   the phone's card, and the turn in the cockpit's own turn tile
+#          (GAL_NAV_RGD_STATE=1: the hook writes the turns; on the A3 8V
+#          ClusterMapA3Turns.jar shows them, on an A6/A7 K3663 the gfxkeep jar)
+#   car    the turn tile only: as both, and CarPlay draws the map without its
+#          card (CLUSTERMAP_CARPLAY_VIEW=map). Android Auto has no such switch:
+#          Google Maps always draws its card on the cockpit.
+# Written into the unit's copy as the lines it stands for, only where the
+# owner has not set them; an owner's own GAL_NAV_RGD_STATE or
+# CLUSTERMAP_CARPLAY_VIEW line wins.
+TURNS=`sed -n 's/^CLUSTERMAP_TURNS=\([a-z]*\)[ 	]*$/\1/p' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+case "$TURNS" in
+    ''|phone) TURNS= ;;
+    both|car) ;;
+    *) echo "CLUSTERMAP_TURNS=$TURNS not understood (phone, both or car); ignored"; TURNS= ;;
+esac
+if [ -n "$TURNS" ]; then
+    TURNS_ADD=
+    if ! grep -q '^GAL_NAV_RGD_STATE=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+        TURNS_ADD="GAL_NAV_RGD_STATE=1"
+    fi
+    if [ "$TURNS" = car ] && ! grep -q '^CLUSTERMAP_CARPLAY_VIEW=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+        TURNS_ADD="$TURNS_ADD CLUSTERMAP_CARPLAY_VIEW=map"
+    fi
+    for TURNS_LINE in $TURNS_ADD; do
+        if echo "$TURNS_LINE" >> "$PRELOAD_WRITE_DIR/gal_dualscreen.conf"; then :; else
+            echo "WARNING: could not write $TURNS_LINE for CLUSTERMAP_TURNS=$TURNS." >&2
+        fi
+    done
+    if [ "$TURNS" = car ]; then
+        echo "Turns: the cockpit's own turn tile, CarPlay without its card (CLUSTERMAP_TURNS=car; Android Auto's card stays, Google Maps has no switch for it)."
+    else
+        echo "Turns: the phone's card and the cockpit's own turn tile (CLUSTERMAP_TURNS=both)."
+    fi
+fi
+
 # What the iPhone draws on the cluster, from gal_dualscreen.conf
 # (scripts/lib_carplay_view.sh, shared with the settings page's writer).
 carplay_view_clear
@@ -2605,14 +2642,61 @@ else
     esac
 fi
 
-# Both optional modules use the same listener replacement, but their feature
+# ---- Java interface: Android Auto turns in the A3 8V cockpit's turn tile ----
+# ClusterMapA3Turns.jar (java/a3turns) reads the phone's turns the hook writes
+# (GAL_NAV_RGD_STATE=1, /tmp/clustermap-rgd.state) and hands them to the
+# navigation's own BAP cockpit listener (CombiBAPListener: arrow, distance and
+# bar, street), as the car's navigation does; a route of the car's own
+# navigation always wins. Started by A3JavaBootstrap.jar. The same setting
+# turns the A6/A7 HUD arrows on (ClusterMapGfxKeep.jar above). Checked against
+# the 60645336-byte lsd.jxe (P5089 / P5153) by its classes; not car-tested
+# yet, so off by default. Log: /tmp/clustermap-a3turns.log.
+AT_JAR=ClusterMapA3Turns.jar
+AT_MARKER=/mnt/app/eso/hmi/lsd/.aacluster_a3turns_added
+AT_WHY=
+AT_ACTIVE=0
+if [ "$GK_RGD" != 1 ]; then
+    AT_WHY="off (GAL_NAV_RGD_STATE=1 turns it on)"
+elif ! a3_java_fits a3turns; then
+    AT_WHY="not made for $TRAIN"
+elif [ "`file_size /ifs/lsd.jxe`" != "$A3_LSD_SIZE" ]; then
+    AT_WHY="this unit's interface (lsd.jxe, `file_size /ifs/lsd.jxe` bytes) is not the $A3_LSD_SIZE-byte build it was checked against (please send that size in an issue)"
+elif [ ! -r "$CARD_ROOT/carplay/$AT_JAR" ] || [ ! -r "$CARD_ROOT/carplay/A3JavaBootstrap.jar" ] ||
+     [ ! -r "$LSD_SH" ] || [ ! -r "$CARD_ROOT/lsd_jar.sh" ]; then
+    AT_WHY="its files are not in this package"
+fi
+if [ -z "$AT_WHY" ]; then
+    if sh "$CARD_ROOT/lsd_jar.sh" add $AT_JAR "$CARD_ROOT/carplay/$AT_JAR"; then
+        AT_ACTIVE=1
+        if mount -uw /mnt/app 2>/dev/null; then
+            : > "$AT_MARKER"
+            mount -ur /mnt/app 2>/dev/null || true
+        fi
+        echo "Android Auto: turns in the cockpit's own turn tile on (GAL_NAV_RGD_STATE=1, test; after a reboot)."
+    else
+        echo "WARNING: could not add $AT_JAR; lsd.sh is unchanged." >&2
+    fi
+elif [ -f "$AT_MARKER" ] && sh "$CARD_ROOT/lsd_jar.sh" loaded $AT_JAR; then
+    if sh "$CARD_ROOT/lsd_jar.sh" remove $AT_JAR; then
+        if mount -uw /mnt/app 2>/dev/null; then rm -f "$AT_MARKER"; mount -ur /mnt/app 2>/dev/null || true; fi
+        echo "Android Auto turns in the cockpit tile: removed, $AT_WHY."
+    else
+        echo "WARNING: could not remove $AT_JAR; lsd.sh is unchanged." >&2
+    fi
+else
+    case "$TRAIN" in
+        *_AU37x_*) echo "Android Auto turns in the cockpit tile: not installed, $AT_WHY." ;;
+    esac
+fi
+
+# The optional modules use the same listener replacement, but their feature
 # jars and settings remain independent. Keep the bootstrap while either
 # module is active (or while a failed removal left its marker behind).
 A3_JAR=A3JavaBootstrap.jar
 A3_MARKER=/mnt/app/eso/hmi/lsd/.aacluster_a3java_added
 A3_ACTIVE=0
-if [ "$AC_ACTIVE" -eq 1 ] || [ "$VS_ACTIVE" -eq 1 ] ||
-   [ -f "$AC_MARKER" ] || [ -f "$VS_MARKER" ]; then
+if [ "$AC_ACTIVE" -eq 1 ] || [ "$VS_ACTIVE" -eq 1 ] || [ "$AT_ACTIVE" -eq 1 ] ||
+   [ -f "$AC_MARKER" ] || [ -f "$VS_MARKER" ] || [ -f "$AT_MARKER" ]; then
     A3_ACTIVE=1
 fi
 if [ "$A3_ACTIVE" -eq 1 ]; then
