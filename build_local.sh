@@ -263,6 +263,10 @@ build_java() {
   ( LC_ALL=C "$ROOT/tests/bapzoom_logic_test.sh" "$ROOT/build/ClusterMapBapZoom.jar" ||
       { echo "REJECTED: tests/bapzoom_logic_test.sh failed"; exit 1; } ) > "$TL/bapzoom.log" 2>&1 &
   tpid+=($!); tname+=(bapzoom)
+  # The roller's Android Auto zoom on the HMI side, in a folder of its own.
+  ( LC_ALL=C "$ROOT/tests/aa_wheelzoom_logic_test.sh" "$ROOT/build/ClusterMapBapZoom.jar" ||
+      { echo "REJECTED: tests/aa_wheelzoom_logic_test.sh failed"; exit 1; } ) > "$TL/aawheelzoom.log" 2>&1 &
+  tpid+=($!); tname+=(aawheelzoom)
   tfail=0
   for i in "${!tpid[@]}"; do
     if ! wait "${tpid[$i]}"; then
@@ -384,6 +388,9 @@ package() {
   # The cockpit picture's brightness for the touchpad cursor (player/picture.h).
   c++ -std=c++11 -O1 "$ROOT/tests/cursor_picture_test.cc" -o "$ROOT/build/cursor_picture_test" &&
      "$ROOT/build/cursor_picture_test" >/dev/null || { echo "REJECTED: tests/cursor_picture_test.cc failed"; exit 1; }
+  # The roller's Android Auto zoom on the player side (player/aa_zoom.h).
+  cc -std=c99 -O1 -Wall -Wextra -Werror -I "$ROOT/player" "$ROOT/tests/aa_zoom_test.c" -o "$ROOT/build/aa_zoom_test" &&
+     "$ROOT/build/aa_zoom_test" >/dev/null || { echo "REJECTED: tests/aa_zoom_test.c failed"; exit 1; }
   c++ -std=c++11 -O1 -Wall -Werror "$ROOT/tests/hd_retry_test.cc" -o "$ROOT/build/hd_retry_test" &&
      "$ROOT/build/hd_retry_test" >/dev/null || { echo "REJECTED: tests/hd_retry_test.cc failed"; exit 1; }
   cc -O1 -I "$ROOT/carplay" "$ROOT/tests/nav_voice_test.c" -o "$ROOT/build/nav_voice_test" &&

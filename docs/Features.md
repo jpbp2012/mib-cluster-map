@@ -25,6 +25,7 @@ Car support is a separate question: see
 | <a id="carplay-map"></a>CarPlay map on the cockpit | [CarPlay cars](FAQ.md#carplay-cars) | On by itself where the iPhone library is known | |
 | <a id="map-off"></a>Cockpit map off/on without uninstalling | All | Green menu `ClusterMapAndroidAuto` > Android Auto map OFF / ON, or `GAL_DUALSCREEN_ENABLE=0` | #101 |
 | <a id="carplay-recenter"></a>CarPlay map recentred after it appears (test, not car-tested here) | CarPlay cars | `CLUSTERMAP_CARPLAY_RECENTER=1` | #290 |
+| <a id="aa-zoom"></a><a id="np-aa-zoom"></a>Steering-wheel roller zooms the Android Auto map (test, not car-tested): the player enlarges the picture, as Android Auto has no zoom of its own for the cockpit | Audi BAP cockpits (A3 8V, A4 B9, Q2, Q5, Q7, TT...); A6/A7 C7.5 with the CarPlay wheel-zoom jar | `CLUSTERMAP_AA_WHEEL_ZOOM=1` or `reverse`; looks best with `CLUSTERMAP_720P` / `CLUSTERMAP_1080P` ([Settings](Settings.md#aa-wheel-zoom)) | #63, #96, #116, #136 |
 | <a id="carplay-off"></a>CarPlay stays stock (for a wireless adapter) | All | `CLUSTERMAP_CARPLAY=0` | #196, #207 |
 | <a id="keep-map-on-route"></a>The map stays when a route starts | Most trains by itself | `CLUSTERMAP_ADD_NAVIGNORE=1` elsewhere | [FAQ](FAQ.md#map-goes-on-route) |
 | <a id="day-night"></a>Day/night following the headlights, or forced | All (Waze stays dark) | `GAL_SECONDARY_UI_THEME`, green menu `ClusterMapAndroidAuto` | #16 |
@@ -98,7 +99,6 @@ depend on the phone, the app or the car, not on this project.
 | <a id="np-speed-limit"></a>Speed limit from Google Maps or Waze | Android Auto doesn't send it to the car. The cockpit's own sign comes from the car's camera (VCDS coding) | #32, #132, #159 |
 | <a id="np-alerts"></a>Speed cameras, police, hazards, traffic bubbles | The apps leave them out of the 800×480 cockpit picture; with a bigger picture Waze and Yanosik showed speed cameras on one car (#154), at the cost of decoding time and smaller text | #57, #98, #133, discussion #199, discussion #202 |
 | <a id="np-waze-day"></a>Waze in day colours on the cockpit | Waze before 5.28 always draws it dark. Waze 5.28 (beta) switches with the headlights on one VW so far: update Waze | #129, #20, discussion #199, #239 |
-| <a id="np-aa-zoom"></a>Zooming the Android Auto map | Android Auto has no zoom for the cockpit map | #63, #96, #116, #136 |
 | <a id="np-layers"></a>Satellite view, Google Maps' arrival time, Waze's second manoeuvre on the cockpit | The app chooses what the cockpit picture contains | #63, #154, #175, discussion #202 |
 | <a id="np-other-apps"></a>A map from Yanosik, Mapy.com, 2GIS, Yandex Navi | These apps send only their icon | #120, #167, #185 |
 | <a id="np-two-apps"></a>One app on the cockpit and another on the centre screen | Android Auto gives the cockpit to the navigation app in front | #107, #116 |

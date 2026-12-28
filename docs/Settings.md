@@ -879,6 +879,44 @@ aberbic (A4 B9) and Su, xmjava (Q7 `K0730`), who has driven with it.
 </details>
 
 <details>
+<summary><a id="aa-wheel-zoom"></a><code>CLUSTERMAP_AA_WHEEL_ZOOM</code>: the steering-wheel roller zooms the Android Auto map (shipped: off)</summary>
+
+`1` (or `reverse` for the other direction): each roller step enlarges or
+shrinks the Android Auto picture on the cockpit. Android Auto has no zoom
+for the map it draws for the cockpit ([why](Development.md#zoom)), so the
+player does it on the picture: it shows a smaller part of the frame over the
+whole window, around a fixed point, on the unit's decoder layer (hardware
+decode) or in its own drawing (software decode). The phone draws as before
+and is asked for nothing.
+
+- **Cars:** the Audi BAP cockpits (A3 8V, A4 B9, A5, Q2, Q5, Q7, TT, R8 and
+  Porsche, the builds in `CLUSTERMAP_CARPLAY_WHEEL_ZOOM` above), with or
+  without the CarPlay map: the installer adds `ClusterMapBapZoom.jar`, which
+  replaces nothing of the car. On the A6/A7 C7.5 it works while the CarPlay
+  wheel-zoom jar is installed. The car's own (hidden) map gets each step too,
+  as without this.
+- **Steps:** `GAL_PLAYER_ZOOM_STEP` percent per step (default 10, 5-50), up
+  to `GAL_PLAYER_ZOOM_MAX` percent (default 200, 110-300). Turning back to the
+  start shows the whole picture again. The level stays until the next reboot,
+  also when the phone reconnects; `rm /tmp/clustermap-aa.zoom` resets it.
+- **Where:** `GAL_PLAYER_ZOOM_CENTRE=x,y` in thousandths of the shown picture
+  (default `500,500`, the middle, where Android Auto keeps the car's arrow
+  inside its safe area). Raise y if the arrow sits lower on your cockpit.
+- **Sharpness:** the picture loses detail as it grows. With the 720p or
+  1080p cockpit stream (`CLUSTERMAP_720P`, `CLUSTERMAP_1080P`) 150 % still
+  looks sharp; at 800x480 keep to small steps.
+- **Not while hidden:** with the map hidden (green menu, settings page) the
+  roller is left to the car's map.
+- **Checking:** `/tmp/clustermap-wheelzoom.log` has a line per level
+  (`to Android Auto: zoom level 3`), the player's log `aa zoom: 130%, ...`.
+  If the decoder refuses the smaller part, the log says `aa zoom: the decoder
+  refused the crop` and the picture stays whole for that connection.
+
+Not car-tested yet: please tell us how it goes, with Save logs.
+
+</details>
+
+<details>
 <summary><code>CLUSTERMAP_CARPLAY_NAV_VOICE</code>: clearer spoken directions in CarPlay (shipped: off)</summary>
 
 `24` or `48`: the iPhone may send its spoken directions at that many kHz

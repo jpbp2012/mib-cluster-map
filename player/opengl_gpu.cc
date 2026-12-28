@@ -58,6 +58,28 @@ extern "C" {
 #include "hd_retry.h"
 #include "nvss_split.h"
 }
+#include "aa_zoom.h"
+
+/* CLUSTERMAP_AA_WHEEL_ZOOM (player/aa_zoom.h): the setting, and whether this
+ * player zooms (the setting, and an Android Auto stream: CarPlay has its own
+ * zoom). The level last applied, and the file's reader for each path. */
+static bool g_aaZoomSetting = false;
+static bool g_aaZoomOn = false;
+static AaZoomPoll g_aaZoomGlPoll = { 0, 0 };
+static AaZoomPoll g_aaZoomHwPoll = { 0, 0 };
+static const unsigned long long kAaZoomEveryUs = 200000ULL;
+
+/* AA_ZOOM_ON_FILE tells the HMI's roller hook that this player draws Android
+ * Auto with the zoom on; it goes when the player ends. */
+static void aa_zoom_mark_off() { unlink(AA_ZOOM_ON_FILE); }
+static void aa_zoom_mark_on() {
+    FILE* f = fopen(AA_ZOOM_ON_FILE, "w");
+    if (f) {
+        fprintf(f, "%d\n", (int)getpid());
+        fclose(f);
+        atexit(aa_zoom_mark_off);
+    }
+}
 
 // ---------------- Configuration & Performance Knobs ----------------
 static const int kBufferPoolSize    = 16;     // 16-slot frame pool for jitter smoothing & zero contention
@@ -364,6 +386,41 @@ static void fit_frame(int frameW, int frameH) {
             frameW, frameH, contentW, contentH, par, cropConfigured ? "stretch" : "off", windowWidth, windowHeight,
             (int)(sx * windowWidth + 0.5f), (int)(sy * windowHeight + 0.5f));
     }
+}
+
+/*
+ * The texture part drawn: croppedTexCoords, or with the roller's zoom on
+ * (player/aa_zoom.h) a smaller part of it around the fixed point. Worked out
+ * in hundred-thousandths of the texture; read at most every kAaZoomEveryUs.
+ */
+static GLfloat zoomedTexCoords[8];
+static const GLfloat* aa_zoom_texcoords() {
+    static int s_percent = 100;
+    static GLfloat s_base[8];
+    if (!g_aaZoomOn)
+        return croppedTexCoords;
+    bool changed;
+    int level = aa_zoom_poll(&g_aaZoomGlPoll, AA_ZOOM_FILE, now_us(), kAaZoomEveryUs, &changed);
+    int percent = aa_zoom_percent(&g_aaZoom, level);
+    if (percent <= 100)
+        return croppedTexCoords;
+    if (percent != s_percent || memcmp(s_base, croppedTexCoords, sizeof s_base) != 0) {
+        const float k = 100000.0f;
+        AaZoomRect base;
+        base.x = (int)(croppedTexCoords[0] * k + 0.5f);
+        base.y = (int)(croppedTexCoords[1] * k + 0.5f);
+        base.w = (int)(croppedTexCoords[2] * k + 0.5f) - base.x;
+        base.h = (int)(croppedTexCoords[5] * k + 0.5f) - base.y;
+        AaZoomRect r = aa_zoom_rect(base, percent, g_aaZoom.cx, g_aaZoom.cy);
+        GLfloat u0 = r.x / k, v0 = r.y / k, u1 = (r.x + r.w) / k, v1 = (r.y + r.h) / k;
+        const GLfloat t[8] = { u0, v0,  u1, v0,  u1, v1,  u0, v1 };
+        memcpy(zoomedTexCoords, t, sizeof t);
+        memcpy(s_base, croppedTexCoords, sizeof s_base);
+        if (percent != s_percent)
+            LOG("aa zoom: %d%%, drawing %.3f,%.3f to %.3f,%.3f of the picture", percent, u0, v0, u1, v1);
+        s_percent = percent;
+    }
+    return zoomedTexCoords;
 }
 
 #ifdef __QNX__
@@ -882,6 +939,41 @@ static int  (*p_nvssClose)(void*) = NULL;
 
 static void put_u32(unsigned char* p, unsigned at, uint32_t v) { memcpy(p + at, &v, 4); }
 static int g_nvssLargestAu = 0;   /* bytes, largest picture decoded so far */
+/* The decoder's crop as opened (the frame less its margins), the window, and
+ * the enlargement shown now (player/aa_zoom.h). */
+static AaZoomRect g_nvssBase = { 0, 0, 0, 0 };
+static int g_nvssWindowW = 0, g_nvssWindowH = 0;
+static int g_nvssZoomPercent = 100;
+static bool g_nvssZoomFailed = false;
+
+/* The roller's zoom on the decoder's own layer: the same crop call as at the
+ * open, with a smaller source part. Called on the decoder thread, between
+ * pictures. A refusal ends the zoom for this connection, the picture whole. */
+static void nvss_zoom_apply(int percent) {
+    if (g_nvssZoomFailed || !g_nvssHandle || percent == g_nvssZoomPercent)
+        return;
+    AaZoomRect r = aa_zoom_rect(g_nvssBase, percent, g_aaZoom.cx, g_aaZoom.cy);
+    unsigned char attrs[64];
+    memset(attrs, 0, sizeof(attrs));
+    int rc = p_nvssGetAttribs(g_nvssHandle, attrs);
+    if (rc == 0) {
+        attrs[8] = 1;
+        put_u32(attrs, 12, (uint32_t)r.x); put_u32(attrs, 16, (uint32_t)r.y);
+        put_u32(attrs, 20, (uint32_t)r.w); put_u32(attrs, 24, (uint32_t)r.h);
+        put_u32(attrs, 28, 0); put_u32(attrs, 32, 0);
+        put_u32(attrs, 36, (uint32_t)g_nvssWindowW); put_u32(attrs, 40, (uint32_t)g_nvssWindowH);
+        attrs[60] = 1; attrs[61] = 0;
+        rc = p_nvssSetAttribs(g_nvssHandle, attrs);
+    }
+    if (rc != 0) {
+        g_nvssZoomFailed = true;
+        LOGE("aa zoom: the decoder refused the crop %d,%d %dx%d (0x%x); no zoom for this connection",
+             r.x, r.y, r.w, r.h, (unsigned)rc);
+        return;
+    }
+    g_nvssZoomPercent = percent;
+    LOG("aa zoom: %d%%, showing %d,%d %dx%d of the decoder's picture", percent, r.x, r.y, r.w, r.h);
+}
 
 static bool nvss_open(int frameW, int frameH, int windowW, int windowH,
                       int marginW, int marginH) {
@@ -925,6 +1017,9 @@ static bool nvss_open(int frameW, int frameH, int windowW, int windowH,
     int sourceY = marginH / 2;
     int sourceW = frameW - marginW;
     int sourceH = frameH - marginH;
+    g_nvssBase.x = sourceX; g_nvssBase.y = sourceY; g_nvssBase.w = sourceW; g_nvssBase.h = sourceH;
+    g_nvssWindowW = windowW; g_nvssWindowH = windowH;
+    g_nvssZoomPercent = 100;
     if (sourceW <= 0 || sourceH <= 0) {
         LOG("hwdecode: invalid frame margins %dx%d in %dx%d; using software decode",
             marginW, marginH, frameW, frameH);
@@ -1017,6 +1112,12 @@ static int nvss_decode_one(const uint8_t* data, int size) {
  * 512,000-byte input buffer goes in pieces. */
 static int nvss_decode(const uint8_t* data, int size) {
     int rc;
+    if (g_aaZoomOn) {
+        bool changed;
+        int level = aa_zoom_poll(&g_aaZoomHwPoll, AA_ZOOM_FILE, now_us(), kAaZoomEveryUs, &changed);
+        if (changed || aa_zoom_percent(&g_aaZoom, level) != g_nvssZoomPercent)
+            nvss_zoom_apply(aa_zoom_percent(&g_aaZoom, level));
+    }
     if (!g_nvssSplit || size <= kNvssSplitMax) {
         rc = nvss_decode_one(data, size);
     } else {
@@ -2620,6 +2721,11 @@ static void load_player_config() {
             } else if (strcmp(key, "CLUSTERMAP_SPLASH") == 0) {
                 /* 0: no start-up splash (player/splash.h). */
                 g_splashOn = atoi(val) != 0;
+            } else if (strcmp(key, "CLUSTERMAP_AA_WHEEL_ZOOM") == 0) {
+                /* 1 or reverse: the roller zooms the Android Auto picture (player/aa_zoom.h). */
+                g_aaZoomSetting = strcmp(val, "1") == 0 || strcmp(val, "reverse") == 0;
+            } else if (aa_zoom_conf_key(key, val)) {
+                /* GAL_PLAYER_ZOOM_*: player/aa_zoom.h */
             } else if (badge_conf_key(key, val)) {
                 /* CLUSTERMAP_SPEED_BADGE*: player/badge.h, read again live there. */
             } else if (strcmp(key, "CLUSTERMAP_HD_RECOVERY") == 0) {
@@ -2910,6 +3016,12 @@ int main(int argc, char* argv[]) {
     g_isSocket = (strncmp(g_videoSource, "tcp://", 6) == 0 || is_unix_sock);
     LOG("stream-player starting (source: %s, loop: %d, pool: %d)",
         g_videoSource, g_loopFile ? 1 : 0, kBufferPoolSize);
+    g_aaZoomOn = g_aaZoomSetting && !g_noAck;
+    if (g_aaZoomOn) {
+        LOG("aa zoom: on (CLUSTERMAP_AA_WHEEL_ZOOM): %d%% a roller step, at most %d%%, around %d,%d of 1000 (level in %s)",
+            g_aaZoom.step, g_aaZoom.max, g_aaZoom.cx, g_aaZoom.cy, AA_ZOOM_FILE);
+        aa_zoom_mark_on();
+    }
 #ifdef __QNX__
     /*
      * FFmpeg is built with its hand-written NEON routines (build_local.sh);
@@ -3307,7 +3419,7 @@ int main(int argc, char* argv[]) {
                 }
 
                 glVertexAttribPointer(g_posAttr, 3, GL_FLOAT, GL_FALSE, 0, fittedVertices);
-                glVertexAttribPointer(g_texAttr, 2, GL_FLOAT, GL_FALSE, 0, croppedTexCoords);
+                glVertexAttribPointer(g_texAttr, 2, GL_FLOAT, GL_FALSE, 0, aa_zoom_texcoords());
                 glEnableVertexAttribArray(g_posAttr);
                 glEnableVertexAttribArray(g_texAttr);
 

@@ -34,6 +34,19 @@ public final class WheelZoom {
     /* Written by the installer for CLUSTERMAP_CARPLAY_WHEEL_ZOOM=reverse. */
     private static final String REVERSE = "/mnt/app/eso/lib/gal_dualscreen/wheel_zoom_reverse";
     private static final String LOG = "/tmp/clustermap-wheelzoom.log";
+    /* Android Auto (CLUSTERMAP_AA_WHEEL_ZOOM, player/aa_zoom.h): the
+     * installer's marker ("1" or "reverse"); the player's sign that it draws
+     * an Android Auto picture with the zoom on; the level the player shows;
+     * the map hidden from the green menu or the settings page. */
+    /* Every path under ROOT: "" on the unit; tests/aa_wheelzoom_logic_test.sh
+     * gives a folder of its own (-Dclustermap.root=...). */
+    private static final String ROOT = root();
+    private static final String AA_ON = under("/mnt/app/eso/lib/gal_dualscreen/aa_wheel_zoom");
+    private static final String AA_PLAYER = under("/tmp/clustermap-aa.zoom.on");
+    private static final String AA_LEVEL = under("/tmp/clustermap-aa.zoom");
+    private static final String MAP_OFF = under("/tmp/clustermap.off");
+    private static final String MAP_OFF_KEEP = under("/mnt/app/eso/lib/gal_dualscreen/clustermap.off");
+    private static final int AA_LEVEL_MAX = 40;
     private static final int LOG_MAX = 32768;
     private static final int PORT = 19822;
     private static final int MAX_STEPS = 32;
@@ -46,6 +59,19 @@ public final class WheelZoom {
     private WheelZoom() {
     }
 
+    private static String under(String path) {
+        return new StringBuffer(ROOT).append(path).toString();
+    }
+
+    private static String root() {
+        try {
+            String r = System.getProperty("clustermap.root");
+            return r == null ? "" : r;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     /**
      * Called for every roller step on the cockpit map. True: CarPlay has the
      * cockpit and took the step, so the stock map must not zoom.
@@ -56,6 +82,7 @@ public final class WheelZoom {
         }
         try {
             if (!carplayOnCockpit()) {
+                aaZoom(steps);
                 return false;
             }
             if (new File(REVERSE).exists()) {
@@ -97,6 +124,76 @@ public final class WheelZoom {
             }
             logText(new StringBuffer("send failed, stock zoom: ").append(String.valueOf(t)).toString());
             return false;
+        }
+    }
+
+    /*
+     * Android Auto: the step changes the level of the player's own zoom of
+     * the picture (Android Auto has none for the cockpit). The car's map
+     * still gets the step, as without this. Nothing happens unless the
+     * installer switched it on and the player draws Android Auto now.
+     */
+    private static void aaZoom(int steps) {
+        try {
+            File on = new File(AA_ON);
+            if (!on.exists() || !new File(AA_PLAYER).exists()
+                    || new File(MAP_OFF).exists() || new File(MAP_OFF_KEEP).exists()) {
+                return;
+            }
+            if (readInt(AA_ON, 1) == -1) {      // "reverse" does not read as a number
+                steps = -steps;
+            }
+            int was = readInt(AA_LEVEL, 0);
+            if (was < 0) {
+                was = 0;
+            }
+            int now = was + steps;
+            if (now < 0) {
+                now = 0;
+            }
+            if (now > AA_LEVEL_MAX) {
+                now = AA_LEVEL_MAX;
+            }
+            if (now == was) {
+                return;
+            }
+            FileOutputStream out = new FileOutputStream(AA_LEVEL);   // in place: /tmp cannot rename
+            try {
+                out.write(new StringBuffer().append(now).append('\n').toString().getBytes());
+            } finally {
+                out.close();
+            }
+            log("to Android Auto: zoom level ", now);
+        } catch (Throwable t) {
+            logText(new StringBuffer("Android Auto zoom: ").append(String.valueOf(t)).toString());
+        }
+    }
+
+    /* The first number in a small file; `none` without the file, -1 for a word. */
+    private static int readInt(String path, int none) {
+        FileInputStream in = null;
+        try {
+            byte[] b = new byte[16];
+            in = new FileInputStream(path);
+            int n = in.read(b);
+            int v = 0;
+            int i = 0;
+            boolean any = false;
+            while (i < n && b[i] >= '0' && b[i] <= '9') {
+                v = v * 10 + (b[i] - '0');
+                any = true;
+                i++;
+            }
+            return any ? v : (n > 0 && b[0] != '\n' ? -1 : none);
+        } catch (Throwable t) {
+            return none;
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Throwable ignored) {
+                }
+            }
         }
     }
 

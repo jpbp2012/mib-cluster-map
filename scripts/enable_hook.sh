@@ -2218,6 +2218,45 @@ if [ "$BAPZOOM_FITS" = 1 ] && [ -z "$WZ_NAME" ]; then
         WZ_TRY_NOTE="as one of the package's own features (see below)"
     fi
 fi
+# CLUSTERMAP_AA_WHEEL_ZOOM (0 | 1 | reverse): the roller zooms the Android
+# Auto picture, done by the player (player/aa_zoom.h) since Android Auto has
+# no zoom of its own for the cockpit. The roller comes in through the same
+# jar as CarPlay's: ClusterMapBapZoom.jar on the BAP cockpits (A3 8V and the
+# others in BAPZOOM_LSD_SIZES), with or without the CarPlay map; on the A6/A7
+# C7.5 through ClusterMapWheelZoom.jar where that is installed. The marker
+# file tells the jar it is on ("1" or "reverse"); the player reads the
+# setting itself. Not car-tested, so only when asked.
+AAZ=`sed -n 's/^CLUSTERMAP_AA_WHEEL_ZOOM=\([a-z0-9]*\)[ 	]*$/\1/p' \
+    "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+AAZ_MARKER=$PRELOAD_WRITE_DIR/aa_wheel_zoom
+AAZ_ASKED=0
+case "$AAZ" in
+    ''|0) AAZ=0 ;;
+    1|on) AAZ=1 AAZ_ASKED=1 ;;
+    reverse) AAZ_ASKED=1 ;;
+    *) echo "Android Auto map: CLUSTERMAP_AA_WHEEL_ZOOM=$AAZ not understood (0, 1 or reverse); off"
+       AAZ=0 ;;
+esac
+AAZ_WAY=
+if [ "$AAZ_ASKED" = 1 ]; then
+    if [ "$BAPZOOM_FITS" = 1 ] && [ -z "$WZ_NAME" ]; then
+        BAPZOOM=1
+        AAZ_WAY=bapzoom
+    elif [ "$WZ_NAME" = wheelzoom ]; then
+        AAZ_WAY=wheelzoom
+    fi
+fi
+if mount -uw /mnt/app 2>/dev/null; then
+    if [ -n "$AAZ_WAY" ]; then echo "$AAZ" > "$AAZ_MARKER"; else rm -f "$AAZ_MARKER"; fi
+    mount -ur /mnt/app 2>/dev/null || true
+fi
+if [ "$AAZ_ASKED" = 1 ]; then
+    case "$AAZ_WAY" in
+        bapzoom) echo "Android Auto map: steering-wheel zoom on ($AAZ): the roller enlarges the picture on the cockpit (after a reboot). Not yet car-tested, please tell us how it goes." ;;
+        wheelzoom) echo "Android Auto map: steering-wheel zoom on ($AAZ), through the CarPlay wheel-zoom jar: it works while that jar is installed (CarPlay map on). Not yet car-tested." ;;
+        *) echo "Android Auto map: steering-wheel zoom not installed: no way in to the roller found for $TRAIN (lsd.jxe ${WZ_LSD:-unreadable} bytes)." ;;
+    esac
+fi
 WZ_WHY=
 if [ "$WZ" = 0 ]; then
     WZ_WHY="turned off (CLUSTERMAP_CARPLAY_WHEEL_ZOOM=0)"
@@ -2315,7 +2354,7 @@ fi
 # P5098. VW, SEAT, Skoda and the older Audi firmwares have no such class;
 # any other build is skipped and the install says why.
 OWN_JAVA_LSD_SIZES="44688282 44686159 44051746 58131096 58138568 60618295 60645336 60653771 43229093 58125000"
-OWN_FEATURES="speed:CLUSTERMAP_SPEED_BADGE:ClusterMapSpeed.jar touch:CLUSTERMAP_AA_TOUCH_CURSOR+CLUSTERMAP_CP_TOUCH_CURSOR+CLUSTERMAP_AA_INPUT_LOG:ClusterMapAaTouch.jar softkeys:CLUSTERMAP_SOFTKEY_DPAD:ClusterMapSoftkeys.jar bapzoom:CLUSTERMAP_CARPLAY_WHEEL_ZOOM:ClusterMapBapZoom.jar"
+OWN_FEATURES="speed:CLUSTERMAP_SPEED_BADGE:ClusterMapSpeed.jar touch:CLUSTERMAP_AA_TOUCH_CURSOR+CLUSTERMAP_CP_TOUCH_CURSOR+CLUSTERMAP_AA_INPUT_LOG:ClusterMapAaTouch.jar softkeys:CLUSTERMAP_SOFTKEY_DPAD:ClusterMapSoftkeys.jar bapzoom:CLUSTERMAP_CARPLAY_WHEEL_ZOOM+CLUSTERMAP_AA_WHEEL_ZOOM:ClusterMapBapZoom.jar"
 OWN_LSD=`file_size /ifs/lsd.jxe`
 OWN_FITS=0
 for OWN_SIZE in $OWN_JAVA_LSD_SIZES; do
@@ -2387,7 +2426,9 @@ case " $OWN_ON " in
             if [ "$WZ" = reverse ]; then : > "$WHEELZOOM_REVERSE"; else rm -f "$WHEELZOOM_REVERSE"; fi
             mount -ur /mnt/app 2>/dev/null || true
         fi
-        echo "CarPlay map: steering-wheel zoom on ($WZ): the roller zooms the CarPlay map while it is on the cockpit. Not yet car-tested here, please tell us how it goes." ;;
+        if [ "$WZ_ASKED" = 1 ] && [ "$CARPLAY_OK" -eq 1 ]; then
+            echo "CarPlay map: steering-wheel zoom on ($WZ): the roller zooms the CarPlay map while it is on the cockpit. Not yet car-tested here, please tell us how it goes."
+        fi ;;
 esac
 if [ -n "$OWN_ADDED" ]; then
     echo "Own features: $OWN_ADDED added for $OWN_ASKED (checked against this unit's interface); they start after the reboot."

@@ -246,8 +246,19 @@ cluster. Rotary, D-pad and zoom keys on the cluster input channel do nothing
 channel moves a highlight on the centre screen; pinching the centre map does
 not move the cluster map. kamgurgul found the same on Audi, and Google
 describes cluster displays as non-interactive. The test harness is
-`GAL_INPUT_INJECT=1` with `scripts/experiments/zoom_test.sh`. A local
-crop-and-enlarge in the player is possible but was not built.
+`GAL_INPUT_INJECT=1` with `scripts/experiments/zoom_test.sh`.
+
+The local crop-and-enlarge is built as a test (`CLUSTERMAP_AA_WHEEL_ZOOM`,
+`player/aa_zoom.h`): the roller hook on the HMI side
+(`WheelZoom.aaZoom`, reached from `BapZoom.setMapScale` or the A6's
+`CtxShown` timer) writes a level to `/tmp/clustermap-aa.zoom` while the
+player says it draws Android Auto (`/tmp/clustermap-aa.zoom.on`); the player
+reads it every 200 ms and shows a smaller part of the frame, through
+`NvSSVideoSetAttribs` again (the open's own crop call, on the decoder
+thread between pictures) or through the texture coordinates of its GL quad.
+`tests/aa_zoom_test.c` and `tests/aa_wheelzoom_logic_test.sh` cover both
+sides on a PC. Whether the unit's decoder takes a new crop mid-stream is
+not yet seen in a car; a refusal is logged and leaves the picture whole.
 
 ## Adding a firmware
 
