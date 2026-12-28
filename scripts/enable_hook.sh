@@ -1308,7 +1308,9 @@ if [ "$CARPLAY_OK" -eq 1 ]; then
     # line under the SEAT dials).
     INSETS=`sed -n 's/^CLUSTERMAP_CARPLAY_INSETS=\([0-9]*\),\([0-9]*\),\([0-9]*\),\([0-9]*\)[ 	]*$/\1 \2 \3 \4/p' \
         "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+    CP_OWN_INSETS=0
     if [ -n "$INSETS" ]; then
+        CP_OWN_INSETS=1
         echo "CarPlay map: insets from CLUSTERMAP_CARPLAY_INSETS"
     elif [ "$CP_DEFAULT" -eq 1 ]; then
         INSETS="123 161 290 291"
@@ -1343,6 +1345,15 @@ if [ "$CARPLAY_OK" -eq 1 ]; then
         set -- $INSETS_PX
         SAFE_Y=$1; SAFE_B=$2; SAFE_X=$3; SAFE_R=$4
         echo "CarPlay map: insets from CLUSTERMAP_CARPLAY_INSETS_PX (window pixels of ${CP_W}x${CP_H})"
+    elif [ "$CP_OWN_INSETS" -eq 0 ] && [ "${CP_W}x${CP_H}" = 1440x454 ]; then
+        case "$TRAIN" in
+            *_AU37x_P5089|*_AU37x_P5153)
+                # A3 8V: the middle, 420x320 at 510,90, as Android Auto's
+                # box above: the card, the car and the arrival line between
+                # the dials in every view (Congo's A3 "small" area).
+                SAFE_Y=90; SAFE_B=44; SAFE_X=510; SAFE_R=510
+                echo "CarPlay map: safe area in the middle by default on the A3 8V (CLUSTERMAP_CARPLAY_INSETS_PX to change it)" ;;
+        esac
     fi
     if carplay_safearea "$CP_W" "$CP_H" "$SAFE_Y" "$SAFE_B" "$SAFE_X" "$SAFE_R"; then
         echo "CarPlay map: safe area ${SAFE_W}x${SAFE_H} at ${SAFE_X},${SAFE_Y} (from the insets)"
