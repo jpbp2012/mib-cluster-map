@@ -300,6 +300,60 @@ cover art, and either or both can be selected in the settings.
 </details>
 
 <details>
+<summary><a id="a3-visible-everywhere"></a>Audi A3 8V: the turn card and arrival time visible in every cockpit view (starting points, not car-tested here)</summary>
+
+The A3's Virtual Cockpit shows the whole map only in the Large view; Classic
+and Sport show only its middle, between the dials, and in the Large view the
+small gauges cover both edges (x below about 328 and above about 1112 of the
+1440 pixels) and a bar of about 55-60 pixels runs along the bottom (altitude,
+street, compass). With the A3's shipped 1080p insets (`50,100,75,75`)
+Google Maps may put its turn card at the left edge, where Classic and Sport
+cut it off. Two ways round it, measured on A3 8V cars by Congo
+([Audi_WiFi_SmartPhone_AltScreen](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen),
+`docs/cluster_cfg.md`, 18-19.12.2026); they were not tried with this
+package, so tell us how they look:
+
+- **One set for every view, no View sync needed** (Android Auto, 1080p
+  stream): a safe box in the middle, 350 wide, clear of the bottom bar.
+  Google Maps then centres its card, the car's arrow and the arrival time
+  between the dials in all three views:
+
+  ```
+  GAL_SECONDARY_INSETS=85,75,545,545
+  ```
+
+- **Per view**, with `CLUSTERMAP_VC_VIEW_SYNC=1` (above): the Large view gets
+  the width between the gauges, Classic and Sport keep the middle:
+
+  ```
+  GAL_SECONDARY_INSETS=85,75,545,545
+  GAL_SECONDARY_LARGE_INSETS=85,75,328,332
+  GAL_SECONDARY_SPORT_INSETS=72,57,88,965
+  ```
+
+  (the Sport line is davidktn99's, #329.)
+
+- **CarPlay** (one safe area, no view switching yet): the Large view's area
+  with the arrival line 30 px above the bottom bar, car-tested on an A3 by
+  Congo, or the middle one for Classic and Sport:
+
+  ```
+  CLUSTERMAP_CARPLAY_INSETS_PX=90,75,328,332     # Large view
+  #CLUSTERMAP_CARPLAY_INSETS_PX=90,45,510,510    # Classic / Sport
+  CLUSTERMAP_CARPLAY_CARD_POSITION=top
+  ```
+
+  `top` keeps the car centred: with a side card the iPhone keeps a column
+  free and the car sits off the middle in the Large view.
+
+Install again, then reconnect the phone. If the arrival time is cut off,
+raise the second number; if Google Maps leaves out its card, the box is too
+narrow and low for it (under about 500 wide and 290 high it may drop the
+card): make it taller first.
+
+</details>
+
+<details>
 <summary><code>CLUSTERMAP_FULL_FRAME</code>: Sharper map (shipped: <code>auto</code>)</summary>
 
 On a wide window the phone normally leaves margins, and only part of the
