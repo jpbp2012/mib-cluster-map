@@ -630,12 +630,55 @@ public class VCViewWatcher {
     }
 
     /*
-     * CLUSTERMAP_VIEW_OFF=classic|large|sport (gal_dualscreen.conf, read again
-     * when it changes): in that cockpit view the phone's map is hidden and the
-     * stock map shown, through /tmp/clustermap.off (src/fc_yield.h), so the
-     * steering-wheel VIEW button switches between the two maps. Only a file
-     * this class created is removed again; one from the green menu stays.
+     * CLUSTERMAP_VIEW_OFF (gal_dualscreen.conf, read again when it changes),
+     * through /tmp/clustermap.off (src/fc_yield.h), which hides the phone's
+     * map and shows the car's own:
+     *  toggle  a quick round of the VIEW button switches between the two maps:
+     *          the cockpit goes through the other view(s) and back to the one
+     *          it started from within TOGGLE_WINDOW_MS (two quick presses with
+     *          Classic and Large, three with Sport too). The unit is told the
+     *          view only once the cockpit has changed it, never the button or
+     *          how long it is held, so a held button cannot be measured.
+     *  classic|large|sport  in that view the car's map is shown.
+     * Only a file this class created is removed again; one from the green
+     * menu stays.
      */
+    static final long TOGGLE_WINDOW_MS = 3000L;
+    private static String seenView = "";
+    private static String gestureFrom = "";
+    private static long gestureStart;
+    private static long lastChangeMs;
+    private static boolean toggledOff;
+
+    /* One view reading of the toggle (also called by the test): true once a
+     * round back to the starting view completes in time. */
+    static boolean toggleStep(String view, long now) {
+        boolean done = false;
+        if (seenView.length() > 0 && !view.equals(seenView)) {
+            StringBuffer m = new StringBuffer("view change ");
+            m.append(seenView).append(" -> ").append(view).append(" after ");
+            m.append(lastChangeMs == 0L ? -1L : now - lastChangeMs).append(" ms");
+            debugLog(m.toString());
+            lastChangeMs = now;
+            if (gestureStart == 0L || now - gestureStart > TOGGLE_WINDOW_MS) {
+                gestureFrom = seenView;
+                gestureStart = now;
+            } else if (view.equals(gestureFrom)) {
+                gestureStart = 0L;
+                done = true;
+            }
+        }
+        seenView = view;
+        return done;
+    }
+
+    static void resetToggle() {
+        seenView = "";
+        gestureFrom = "";
+        gestureStart = 0L;
+        lastChangeMs = 0L;
+        toggledOff = false;
+    }
     private static final File CONF = new File("/mnt/app/eso/lib/gal_dualscreen/gal_dualscreen.conf");
     private static final File OFF = new File("/tmp/clustermap.off");
     private static long confStamp = -1L;
@@ -664,7 +707,7 @@ public class VCViewWatcher {
         } finally {
             if (in != null) try { in.close(); } catch (Throwable t) {}
         }
-        if (!found.equals("classic") && !found.equals("large") && !found.equals("sport")) found = "";
+        if (!found.equals("toggle") && !found.equals("classic") && !found.equals("large") && !found.equals("sport")) found = "";
         if (!found.equals(offView)) {
             StringBuffer m = new StringBuffer("view off setting: ");
             m.append(found.length() == 0 ? "none" : found);
@@ -676,7 +719,17 @@ public class VCViewWatcher {
 
     private static void applyViewOff(String view) {
         String setting = offViewSetting();
-        boolean want = setting.length() > 0 && setting.equals(view);
+        boolean want;
+        if (setting.equals("toggle")) {
+            if (toggleStep(view, System.currentTimeMillis())) {
+                toggledOff = !toggledOff;
+                debugLog(toggledOff ? "view off: VIEW round, car's map" : "view off: VIEW round, phone's map");
+            }
+            want = toggledOff;
+        } else {
+            resetToggle();
+            want = setting.length() > 0 && setting.equals(view);
+        }
         try {
             if (want && !offByView) {
                 if (!OFF.exists()) {

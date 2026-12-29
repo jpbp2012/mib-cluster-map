@@ -620,13 +620,23 @@ stayed there. `CLUSTERMAP_TURN_INFO` is the safer way to get arrows.
 </details>
 
 <details>
-<summary><code>CLUSTERMAP_VIEW_OFF</code>: the car's map in one cockpit view (A3 8V, shipped: off)</summary>
+<summary><code>CLUSTERMAP_VIEW_OFF</code>: the VIEW button switches to the car's map (A3 8V P5153, shipped: off)</summary>
 
 With `CLUSTERMAP_VC_VIEW_SYNC=1` on the A3 8V with the P5153 firmware (ignored on
-any other train), `classic`, `large` or `sport`
-hides the phone's map in that view: the cockpit shows the car's own map
-there, so the steering-wheel VIEW button switches between the two. It is
-read again when the file changes, no install needed. Works through the same
+any other train):
+
+- `toggle`: press VIEW quickly round the views and back to the one you
+  started from within 3 seconds (two quick presses with Classic and Large,
+  three with Sport too). Each press still changes the layout as always; the
+  round switches between the phone's map and the car's own, until the next
+  round or a restart. A held VIEW button cannot be timed: the unit is told
+  the view only once the cockpit has changed it, never the button
+  (`viewSizeChanged`, the same in the stock voice control). With
+  `/tmp/aa_debug`, `/tmp/vcviewswitch.log` has each view change and the time
+  since the one before.
+- `classic`, `large` or `sport`: the car's map in that view only.
+
+It is read again when the file changes, no install needed. Works through the same
 file as the green menu's ClusterMap > 6 and 7 (hide now, show), which hide
 the map at once on every car, Android Auto and CarPlay alike.
 

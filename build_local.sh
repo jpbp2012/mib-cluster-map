@@ -200,6 +200,10 @@ build_java() {
   # One shared replacement listener dispatches to either optional A3 module.
   "$ROOT/java/a3bootstrap/build.sh" "$ROOT/build"
   "$ROOT/java/vcviewswitch/build.sh" "$ROOT/build"
+  if [ "${SKIP_JAVA_TESTS:-0}" != 1 ]; then
+    sh "$ROOT/tests/vcview_toggle_test.sh" > "$ROOT/build/vcview_toggle.log" 2>&1 ||
+      { cat "$ROOT/build/vcview_toggle.log"; echo "REJECTED: tests/vcview_toggle_test.sh failed"; exit 1; }
+  fi
   if jar tf "$ROOT/build/AAcoverart_hook.jar" | grep -Fx 'de/audi/app/terminalmode/smartphone/androidauto2/AndroidAuto2ListenerDistributor.class' >/dev/null ||
      jar tf "$ROOT/build/VCViewSwitch.jar" | grep -Fx 'de/audi/app/terminalmode/smartphone/androidauto2/AndroidAuto2ListenerDistributor.class' >/dev/null; then
     echo "REJECTED: optional A3 modules must not package duplicate listener replacements" >&2
