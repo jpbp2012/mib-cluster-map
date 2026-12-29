@@ -14,11 +14,13 @@ $SH scripts/map_hide.sh > "$T/o"; ok "hide twice is harmless" '[ $? = 0 ] && [ -
 $SH scripts/map_show.sh > "$T/o"; ok "show removes it" '[ ! -f "$T/off" ]'
 MAP_HIDE_TEST_FILE=$T/none/off $SH scripts/map_hide.sh > "$T/o" 2>&1; ok "no place to write: said, exit 0" '[ $? = 0 ] && grep -q "Nothing changed" "$T/o"'
 MAP_KEEP_TEST_FILE=$T/keep; export MAP_KEEP_TEST_FILE
+MAP_KEEP_TEST_TRAIN=MHI2_ER_AU37x_P5089 $SH scripts/map_keep.sh > "$T/o"; ok "keep on another train: refused, nothing written" '[ ! -f "$T/keep" ] && [ ! -f "$T/off" ] && grep -q "Only on the Audi A3 8V" "$T/o"'
+MAP_KEEP_TEST_TRAIN=MHI2_ER_AU37x_P5153; export MAP_KEEP_TEST_TRAIN
 $SH scripts/map_keep.sh > "$T/o"; ok "keep makes both files" '[ -f "$T/keep" ] && [ -f "$T/off" ]'
 rm -f "$T/off"
 $SH scripts/map_show.sh > "$T/o"; ok "show after a restart removes the kept file" '[ ! -f "$T/keep" ] && grep -q "comes back" "$T/o"'
 MAP_KEEP_TEST_FILE=$T/none/keep $SH scripts/map_keep.sh > "$T/o" 2>&1; ok "keep, no place to write: said, exit 0" '[ $? = 0 ] && grep -q "Nothing changed" "$T/o"'
-unset MAP_KEEP_TEST_FILE
+unset MAP_KEEP_TEST_FILE MAP_KEEP_TEST_TRAIN
 for x in src/fc_yield.h carplay/carplay_cluster.sh scripts/map_keep.sh scripts/map_show.sh; do
     ok "kept file in $x" 'grep -q "eso/lib/gal_dualscreen/clustermap\.off\|PRELOAD_WRITE_DIR/clustermap\.off" $x'
 done

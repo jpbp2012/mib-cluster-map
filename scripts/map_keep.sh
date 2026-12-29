@@ -4,6 +4,23 @@
 # after restarts too, until map_show.sh. Idea and first version by jpbp2012.
 HERE=`dirname "$0"`
 . "$HERE/lib_app_mount.sh"
+# This fork's addition, for the Audi A3 8V on P5153 only; every other car keeps
+# ClusterMap > 6 and 7 as they are.
+TRAIN=${MAP_KEEP_TEST_TRAIN:-unknown}
+if [ -z "${MAP_KEEP_TEST_TRAIN:-}" ]; then
+    for f in /net/rcc/dev/shmem/version.txt /dev/shmem/version.txt; do
+        if [ -r "$f" ]; then
+            TRAIN=`grep "Current train" "$f" | sed 's/Current train = //' | sed -e 's|["'"'"']||g' | sed 's/\r//'`
+            break
+        fi
+    done
+fi
+case "$TRAIN" in
+    *_AU37x_P5153) ;;
+    *) echo "Only on the Audi A3 8V with the P5153 firmware (this unit: $TRAIN). Nothing changed:"
+       echo "use 6 (hide until a restart) and 7 (show)."
+       exit 0 ;;
+esac
 KEEP=${MAP_KEEP_TEST_FILE:-$PRELOAD_WRITE_DIR/clustermap.off}
 OFF=${MAP_HIDE_TEST_FILE:-/tmp/clustermap.off}
 if [ -z "${MAP_KEEP_TEST_FILE:-}" ]; then
