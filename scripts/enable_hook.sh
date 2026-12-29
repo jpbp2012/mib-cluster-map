@@ -1401,6 +1401,11 @@ fi
 # owner has not set them; an owner's own GAL_NAV_RGD_STATE or
 # CLUSTERMAP_CARPLAY_VIEW line wins.
 TURNS=`sed -n 's/^CLUSTERMAP_TURNS=\([a-z]*\)[ 	]*$/\1/p' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+# A3 8V P5153 (this fork): on unless the owner set it (phone = off).
+if [ -z "$TURNS" ] && [ "$IS_P5153" -eq 1 ]; then
+    TURNS=both
+    echo "Turns: on by default on the A3 8V P5153 (CLUSTERMAP_TURNS=phone turns it off)."
+fi
 case "$TURNS" in
     ''|phone) TURNS= ;;
     both|car) ;;
@@ -2562,6 +2567,8 @@ a3_java_fits()
 # in /tmp/aacoverart.log.
 AC=`sed -n 's/^CLUSTERMAP_AU37X_COVER=\([a-z0-9]*\)[ 	]*$/\1/p' \
     "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+# A3 8V P5153 (this fork): on unless the owner set it (0 = off).
+if [ -z "$AC" ] && [ "$IS_P5153" -eq 1 ]; then AC=1; fi
 AC_JAR=AAcoverart_hook.jar
 AC_MARKER=/mnt/app/eso/hmi/lsd/.aacluster_aacover_added
 AC_WHY=
@@ -2606,6 +2613,8 @@ fi
 # automatically. Completely independent of CLUSTERMAP_AU37X_COVER.
 VS=`sed -n 's/^CLUSTERMAP_VC_VIEW_SYNC=\([a-z0-9]*\)[ 	]*$/\1/p' \
     "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+# A3 8V P5153 (this fork): on unless the owner set it (0 = off).
+if [ -z "$VS" ] && [ "$IS_P5153" -eq 1 ]; then VS=1; fi
 VS_JAR=VCViewSwitch.jar
 # lsd.jxe sizes it was checked against: P5089 (Kash's A3, car-tested) and P5098
 # (Audi TT 8S, #99): every class and method it reaches is the same code on both
@@ -2635,7 +2644,7 @@ if [ -z "$VS_WHY" ]; then
             mount -ur /mnt/app 2>/dev/null || true
         fi
         echo "Virtual Cockpit view sync: on; steering-wheel VIEW button switches per-view insets automatically (after a reboot)."
-        # A3 8V P5153 (this fork) with the centred 1080p box (87,55,545,545, the
+        # A3 8V P5153 (this fork) with the centred 1080p box (87,75,507,507, the
         # auto value): the Large view gets the width up to the left gauge,
         # with the same bottom and right edge, so the VIEW button changes
         # Google Maps' layout while its logo (bottom right of the box) and
@@ -2643,7 +2652,7 @@ if [ -z "$VS_WHY" ]; then
         # middle box. Only where the owner set neither per-view line.
         VS_A3_BOX=0
         if [ "$IS_P5153" -eq 1 ] && [ "$FRAME_MODE" = 1080p ] &&
-           grep -q '^GAL_SECONDARY_INSETS=87,55,545,545[ 	]*$' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+           grep -q '^GAL_SECONDARY_INSETS=87,75,507,507[ 	]*$' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
             VS_A3_BOX=1
         fi
         if [ "$VS_A3_BOX" -eq 1 ] &&
@@ -2654,13 +2663,14 @@ if [ -z "$VS_WHY" ]; then
             # Sport too, as Classic: a view with no line of its own keeps
             # whatever the last view sent (src/gal_hook.c, not_configured).
             # Large: Congo's wide area for Android Auto (docs/cluster_cfg.md,
-            # 10.1, over USB: 200 at the sides, 510 at the left while the
-            # card shows, 50 at the bottom), so Google Maps hangs its card and
-            # the arrival time at the right and the car sits right of the
-            # middle; Sport and Classic: the small area above.
-            if { echo "GAL_SECONDARY_LARGE_INSETS=0,52,510,200"; echo "GAL_SECONDARY_SPORT_INSETS=87,55,545,545"; } \
+            # 10.1: 510 at the left while the card shows) set on the car
+            # (29.12 photos): right edge at x 1107, where the cockpit's bottom
+            # bar ends (and his CarPlay wide area, 328+780), bottom 72 so the
+            # Google logo sits above that bar, top 72 under the top bar.
+            # Sport and Classic: the small area above.
+            if { echo "GAL_SECONDARY_LARGE_INSETS=72,72,510,333"; echo "GAL_SECONDARY_SPORT_INSETS=87,75,507,507"; } \
                    >> "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
-                echo "Virtual Cockpit view sync: Congo's A3 areas, Large 0,52,510,200 (card and arrival time at the right), Classic and Sport 87,55,545,545 (between the dials)."
+                echo "Virtual Cockpit view sync: Large 72,72,510,333 (card, logo and arrival time at the right, above the bottom bar), Classic and Sport 87,75,507,507 (between the dials)."
             else
                 echo "WARNING: could not write GAL_SECONDARY_LARGE_INSETS; every view keeps the middle box." >&2
             fi

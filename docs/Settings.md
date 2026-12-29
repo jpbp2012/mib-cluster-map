@@ -299,6 +299,10 @@ cover art, and either or both can be selected in the settings.
 
 </details>
 
+> **A3 8V P5153 (this fork):** `CLUSTERMAP_AU37X_COVER`, `CLUSTERMAP_VC_VIEW_SYNC`
+> and `CLUSTERMAP_TURNS` are on (`1`, `1`, `both`) unless the card sets them;
+> `0`, `0` and `phone` turn them off. Other cars as upstream.
+
 <details>
 <summary><a id="a3-visible-everywhere"></a>Audi A3 8V: the turn card and arrival time visible in every cockpit view (the default on P5153 with 1080p; not car-tested here yet)</summary>
 
@@ -319,26 +323,26 @@ file puts the earlier look back. Measured on A3 8V cars by Congo
 package, so tell us how they look:
 
 - **One set for every view, no View sync needed** (Android Auto, 1080p
-  stream): Congo's A3 area for the small views (311x270 at the top edge 75 of
-  Android Auto's 1280x392 picture), 350x313 in the window, just above the
-  bottom bar. Google Maps then centres its card, the car's arrow and the
-  arrival time between the dials in all three views:
+  stream): from Congo's A3 area for the small views, set on the car: the
+  Google logo ends at the right edge of the cockpit's street box below it,
+  about 20 px above it, and Google Maps centres its card, the car's arrow and
+  the arrival time between the dials:
 
   ```
-  GAL_SECONDARY_INSETS=87,55,545,545
+  GAL_SECONDARY_INSETS=87,75,507,507
   ```
 
 - **Per view**, with `CLUSTERMAP_VC_VIEW_SYNC=1` (above). On `P5153` with
   the centred box the installer adds this by itself when neither per-view
   line is set: the VIEW button still changes the cockpit's layout, and the
-  Large view gets Congo's wide area for Android Auto (200 px at the sides,
-  510 at the left while the card shows, 50 at the bottom), where Google Maps
-  hangs its card and the arrival time at the right and the car sits right of
-  the middle; Classic and Sport keep the small area:
+  Large view gets a wide area (from Congo's, 510 at the left while the card
+  shows) whose right edge is where the cockpit's bottom bar ends, so Google
+  Maps hangs its card, logo and arrival time at the right, above that bar;
+  Classic and Sport keep the small area:
 
   ```
-  GAL_SECONDARY_LARGE_INSETS=0,52,510,200
-  GAL_SECONDARY_SPORT_INSETS=87,55,545,545
+  GAL_SECONDARY_LARGE_INSETS=72,72,510,333
+  GAL_SECONDARY_SPORT_INSETS=87,75,507,507
   ```
 
   Or your own, for example the earlier box, where the Google logo and the
@@ -352,7 +356,7 @@ package, so tell us how they look:
   or the Large view between both gauges:
 
   ```
-  GAL_SECONDARY_INSETS=87,55,545,545
+  GAL_SECONDARY_INSETS=87,75,507,507
   GAL_SECONDARY_LARGE_INSETS=85,75,328,332
   GAL_SECONDARY_SPORT_INSETS=72,57,88,965
   ```
@@ -400,7 +404,7 @@ and it costs processor time. Use one or the other; both take precedence over
 
 - **1080p** needs the hardware decoder (`GAL_PLAYER_DECODER=hw`). `auto` is 1
   on the Audi A3/S3/RS3 8V `P5089` (with DPI 160 and insets `50,100,75,75`)
-  and `P5153` (insets `87,55,545,545`, [why](#a3-visible-everywhere)),
+  and `P5153` (insets `87,75,507,507`, [why](#a3-visible-everywhere)),
   and 0 elsewhere.
 - **720p on VW, Skoda and SEAT is always decoded in software**, even with
   `GAL_PLAYER_DECODER=hw` (see `GAL_PLAYER_HW_HD`). That is heavy work for the
