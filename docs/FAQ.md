@@ -739,12 +739,11 @@ Track info goes to the cockpit's own media page instead (see
 <details>
 <summary><a id="zoom"></a><b>Can I zoom the cockpit map?</b></summary>
 
-Android Auto has no zoom for the cockpit map ([why](Development.md#zoom)).
-As a test, `CLUSTERMAP_AA_WHEEL_ZOOM=1` lets the steering-wheel roller enlarge
-the picture on the cockpit instead, on the Audi BAP cockpits (A3 8V, A4 B9,
-Q2, Q5...) and the A6/A7 C7.5 ([Settings](Settings.md#aa-wheel-zoom)). It is
-an enlargement of what the phone draws, not more map detail: best with the
-720p or 1080p stream.
+Not with Android Auto: it has no zoom for the cockpit map, and the
+steering-wheel roller only changes the car's own hidden map
+([why](Development.md#zoom)). On the Audi A3 8V with the P5153 firmware this
+fork has a test, `CLUSTERMAP_AA_WHEEL_ZOOM=1`: the roller enlarges the
+picture on the cockpit ([Settings](Settings.md#aa-wheel-zoom)).
 
 With CarPlay the roller zooms the map on the Audi A6/A7 C7.5 (`K3663`, and
 the Chinese `K1006_2`). On the US `K3341` it is a trial since v1.2.13:

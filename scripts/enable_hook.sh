@@ -570,6 +570,10 @@ for f in /net/rcc/dev/shmem/version.txt /dev/shmem/version.txt; do
         break
     fi
 done
+# This fork's additions are for the Audi A3 8V on the P5153 firmware only:
+# every other train installs exactly as upstream does.
+IS_P5153=0
+case "$TRAIN" in *_AU37x_P5153) IS_P5153=1 ;; esac
 
 # The settings owners have tested, by make (profiles.conf): read here, before
 # the settings copy, which needs the make's "auto" values; used again below.
@@ -2237,6 +2241,22 @@ case "$AAZ" in
     *) echo "Android Auto map: CLUSTERMAP_AA_WHEEL_ZOOM=$AAZ not understood (0, 1 or reverse); off"
        AAZ=0 ;;
 esac
+# This fork's addition, for the Audi A3 8V on P5153 only. Elsewhere the line
+# is taken out of the unit's copy, so the player and the jar never see it and
+# the install is as upstream's.
+if [ "$IS_P5153" -ne 1 ]; then
+    if [ "$AAZ_ASKED" = 1 ]; then
+        echo "Android Auto map: CLUSTERMAP_AA_WHEEL_ZOOM is only for the Audi A3 8V with the P5153 firmware; ignored on $TRAIN."
+        AAZ_RO=0
+        if mount -uw /mnt/app 2>/dev/null; then AAZ_RO=1; fi
+        if sed '/^CLUSTERMAP_AA_WHEEL_ZOOM=/d' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" > "$PRELOAD_WRITE_DIR/gal_dualscreen.conf.new" 2>/dev/null &&
+           mv "$PRELOAD_WRITE_DIR/gal_dualscreen.conf.new" "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then :; else
+            rm -f "$PRELOAD_WRITE_DIR/gal_dualscreen.conf.new" 2>/dev/null
+        fi
+        if [ "$AAZ_RO" -eq 1 ]; then mount -ur /mnt/app 2>/dev/null || true; fi
+    fi
+    AAZ=0 AAZ_ASKED=0
+fi
 AAZ_WAY=
 if [ "$AAZ_ASKED" = 1 ]; then
     if [ "$BAPZOOM_FITS" = 1 ] && [ -z "$WZ_NAME" ]; then
@@ -2246,7 +2266,7 @@ if [ "$AAZ_ASKED" = 1 ]; then
         AAZ_WAY=wheelzoom
     fi
 fi
-if mount -uw /mnt/app 2>/dev/null; then
+if { [ -n "$AAZ_WAY" ] || [ -f "$AAZ_MARKER" ]; } && mount -uw /mnt/app 2>/dev/null; then
     if [ -n "$AAZ_WAY" ]; then echo "$AAZ" > "$AAZ_MARKER"; else rm -f "$AAZ_MARKER"; fi
     mount -ur /mnt/app 2>/dev/null || true
 fi
@@ -2354,7 +2374,11 @@ fi
 # P5098. VW, SEAT, Skoda and the older Audi firmwares have no such class;
 # any other build is skipped and the install says why.
 OWN_JAVA_LSD_SIZES="44688282 44686159 44051746 58131096 58138568 60618295 60645336 60653771 43229093 58125000"
-OWN_FEATURES="speed:CLUSTERMAP_SPEED_BADGE:ClusterMapSpeed.jar touch:CLUSTERMAP_AA_TOUCH_CURSOR+CLUSTERMAP_CP_TOUCH_CURSOR+CLUSTERMAP_AA_INPUT_LOG:ClusterMapAaTouch.jar softkeys:CLUSTERMAP_SOFTKEY_DPAD:ClusterMapSoftkeys.jar bapzoom:CLUSTERMAP_CARPLAY_WHEEL_ZOOM+CLUSTERMAP_AA_WHEEL_ZOOM:ClusterMapBapZoom.jar"
+OWN_FEATURES="speed:CLUSTERMAP_SPEED_BADGE:ClusterMapSpeed.jar touch:CLUSTERMAP_AA_TOUCH_CURSOR+CLUSTERMAP_CP_TOUCH_CURSOR+CLUSTERMAP_AA_INPUT_LOG:ClusterMapAaTouch.jar softkeys:CLUSTERMAP_SOFTKEY_DPAD:ClusterMapSoftkeys.jar bapzoom:CLUSTERMAP_CARPLAY_WHEEL_ZOOM:ClusterMapBapZoom.jar"
+# A3 8V P5153 only: the Android Auto roller zoom asks for the same jar.
+if [ "$IS_P5153" -eq 1 ]; then
+    OWN_FEATURES=`echo "$OWN_FEATURES" | sed 's/bapzoom:CLUSTERMAP_CARPLAY_WHEEL_ZOOM:/bapzoom:CLUSTERMAP_CARPLAY_WHEEL_ZOOM+CLUSTERMAP_AA_WHEEL_ZOOM:/'`
+fi
 OWN_LSD=`file_size /ifs/lsd.jxe`
 OWN_FITS=0
 for OWN_SIZE in $OWN_JAVA_LSD_SIZES; do

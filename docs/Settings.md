@@ -889,12 +889,11 @@ whole window, around a fixed point, on the unit's decoder layer (hardware
 decode) or in its own drawing (software decode). The phone draws as before
 and is asked for nothing.
 
-- **Cars:** the Audi BAP cockpits (A3 8V, A4 B9, A5, Q2, Q5, Q7, TT, R8 and
-  Porsche, the builds in `CLUSTERMAP_CARPLAY_WHEEL_ZOOM` above), with or
-  without the CarPlay map: the installer adds `ClusterMapBapZoom.jar`, which
-  replaces nothing of the car. On the A6/A7 C7.5 it works while the CarPlay
-  wheel-zoom jar is installed. The car's own (hidden) map gets each step too,
-  as without this.
+- **Cars:** the Audi A3 8V with the `P5153` firmware only (this fork's
+  addition; on any other train the installer takes the line out and says
+  so). With or without the CarPlay map the installer adds
+  `ClusterMapBapZoom.jar`, which replaces nothing of the car. The car's own
+  (hidden) map gets each step too, as without this.
 - **Steps:** `GAL_PLAYER_ZOOM_STEP` percent per step (default 10, 5-50), up
   to `GAL_PLAYER_ZOOM_MAX` percent (default 200, 110-300). Turning back to the
   start shows the whole picture again. The level stays until the next reboot,
