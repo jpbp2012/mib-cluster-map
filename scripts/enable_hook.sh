@@ -2553,6 +2553,20 @@ fi
 # automatically. Completely independent of CLUSTERMAP_AU37X_COVER.
 VS=`sed -n 's/^CLUSTERMAP_VC_VIEW_SYNC=\([a-z0-9]*\)[ 	]*$/\1/p' \
     "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+# CLUSTERMAP_VIEW_OFF (VCViewWatcher reads it from the unit's copy) is this
+# fork's addition for the Audi A3 8V P5153 only: elsewhere the line is taken
+# out of the copy, so the View sync works as upstream's.
+if [ "$IS_P5153" -ne 1 ] && grep -q '^CLUSTERMAP_VIEW_OFF=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+    VO_RO=0
+    if mount -uw /mnt/app 2>/dev/null; then VO_RO=1; fi
+    if sed '/^CLUSTERMAP_VIEW_OFF=/d' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" > "$PRELOAD_WRITE_DIR/gal_dualscreen.conf.new" 2>/dev/null &&
+       mv "$PRELOAD_WRITE_DIR/gal_dualscreen.conf.new" "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+        echo "CLUSTERMAP_VIEW_OFF is only for the Audi A3 8V with the P5153 firmware; ignored on $TRAIN."
+    else
+        rm -f "$PRELOAD_WRITE_DIR/gal_dualscreen.conf.new" 2>/dev/null
+    fi
+    if [ "$VO_RO" -eq 1 ]; then mount -ur /mnt/app 2>/dev/null || true; fi
+fi
 VS_JAR=VCViewSwitch.jar
 # lsd.jxe sizes it was checked against: P5089 (Kash's A3, car-tested) and P5098
 # (Audi TT 8S, #99): every class and method it reaches is the same code on both

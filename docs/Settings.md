@@ -622,7 +622,8 @@ stayed there. `CLUSTERMAP_TURN_INFO` is the safer way to get arrows.
 <details>
 <summary><code>CLUSTERMAP_VIEW_OFF</code>: the car's map in one cockpit view (A3 8V, shipped: off)</summary>
 
-With `CLUSTERMAP_VC_VIEW_SYNC=1` on the A3 8V, `classic`, `large` or `sport`
+With `CLUSTERMAP_VC_VIEW_SYNC=1` on the A3 8V with the P5153 firmware (ignored on
+any other train), `classic`, `large` or `sport`
 hides the phone's map in that view: the cockpit shows the car's own map
 there, so the steering-wheel VIEW button switches between the two. It is
 read again when the file changes, no install needed. Works through the same

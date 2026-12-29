@@ -24,7 +24,7 @@ Car support is a separate question: see
 | <a id="aa-map"></a>Android Auto map on the cockpit | Supported trains | On by itself | |
 | <a id="carplay-map"></a>CarPlay map on the cockpit | [CarPlay cars](FAQ.md#carplay-cars) | On by itself where the iPhone library is known | |
 | <a id="map-off"></a>Cockpit map off/on without uninstalling | All | Green menu `ClusterMapAndroidAuto` > Android Auto map OFF / ON, or `GAL_DUALSCREEN_ENABLE=0` | #101 |
-| <a id="view-off"></a>Cockpit VIEW button switches between the phone's map and the car's map | A3 8V with `CLUSTERMAP_VC_VIEW_SYNC=1` (lsd.jxe 60645336 bytes: P5089, and any AU37x train with that build, e.g. P5153) | `CLUSTERMAP_VIEW_OFF=classic\|large\|sport`: the map is hidden in that view | #183 |
+| <a id="view-off"></a>Cockpit VIEW button switches between the phone's map and the car's map | Audi A3 8V `P5153` only, with `CLUSTERMAP_VC_VIEW_SYNC=1` | `CLUSTERMAP_VIEW_OFF=classic\|large\|sport`: the map is hidden in that view | #183 |
 | <a id="carplay-recenter"></a>CarPlay map recentred after it appears (test, not car-tested here) | CarPlay cars | `CLUSTERMAP_CARPLAY_RECENTER=1` | #290 |
 | <a id="carplay-off"></a>CarPlay stays stock (for a wireless adapter) | All | `CLUSTERMAP_CARPLAY=0` | #196, #207 |
 | <a id="keep-map-on-route"></a>The map stays when a route starts | Most trains by itself | `CLUSTERMAP_ADD_NAVIGNORE=1` elsewhere | [FAQ](FAQ.md#map-goes-on-route) |
