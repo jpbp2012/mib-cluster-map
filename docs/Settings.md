@@ -916,8 +916,8 @@ the cockpit, with the distance and the bar counting down (#215). Install
 again and reboot. The other two are for testing when asked: `_PATH=direct`
 writes to the HUD directly, `_SIDESTREETS=0` leaves out the side streets.
 
-<a id="a3-turns"></a>On the **Audi A3 8V** (any AU37x train with the
-60645336-byte `lsd.jxe`: `P5089`, `P5153`) the same setting puts the phone's
+<a id="a3-turns"></a>On the **Audi A3 8V** with the `P5153` firmware (this
+fork's addition; `P5089` and other cars as upstream) the same setting puts the phone's
 turn in the Virtual Cockpit's own turn tile, where the car's navigation shows
 its turns: arrow, distance with its bar, and the street to turn into
 (`ClusterMapA3Turns.jar`, started with the other A3 Java modules). It goes
@@ -928,7 +928,7 @@ navigation always wins. Not car-tested yet: what it did is in
 /tmp/clustermap-a3turns-off` stops it until a restart. `_PATH` and
 `_SIDESTREETS` do nothing there.
 
-<a id="turns"></a>`CLUSTERMAP_TURNS` picks whose turn instructions you see:
+<a id="turns"></a>Audi A3 8V `P5153` only: `CLUSTERMAP_TURNS` picks whose turn instructions you see:
 `phone` (shipped) the phone's own card in its map; `both` the phone's card
 and the cockpit's own turn tile (it sets `GAL_NAV_RGD_STATE=1` for you);
 `car` the tile only, and CarPlay then draws its map without the card

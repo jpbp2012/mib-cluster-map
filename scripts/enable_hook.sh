@@ -1395,6 +1395,11 @@ case "$TURNS" in
     both|car) ;;
     *) echo "CLUSTERMAP_TURNS=$TURNS not understood (phone, both or car); ignored"; TURNS= ;;
 esac
+# This fork's addition, for the Audi A3 8V on P5153 only.
+if [ -n "$TURNS" ] && [ "$IS_P5153" -ne 1 ]; then
+    echo "CLUSTERMAP_TURNS is only for the Audi A3 8V with the P5153 firmware; ignored on $TRAIN."
+    TURNS=
+fi
 if [ -n "$TURNS" ]; then
     TURNS_ADD=
     if ! grep -q '^GAL_NAV_RGD_STATE=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
@@ -2648,9 +2653,9 @@ fi
 # navigation's own BAP cockpit listener (CombiBAPListener: arrow, distance and
 # bar, street), as the car's navigation does; a route of the car's own
 # navigation always wins. Started by A3JavaBootstrap.jar. The same setting
-# turns the A6/A7 HUD arrows on (ClusterMapGfxKeep.jar above). Checked against
-# the 60645336-byte lsd.jxe (P5089 / P5153) by its classes; not car-tested
-# yet, so off by default. Log: /tmp/clustermap-a3turns.log.
+# turns the A6/A7 HUD arrows on (ClusterMapGfxKeep.jar above). This fork's
+# addition for the A3 8V P5153 only (a3_java_fits); checked against its
+# 60645336-byte lsd.jxe by its classes; not car-tested yet, so off by default. Log: /tmp/clustermap-a3turns.log.
 AT_JAR=ClusterMapA3Turns.jar
 AT_MARKER=/mnt/app/eso/hmi/lsd/.aacluster_a3turns_added
 AT_WHY=
@@ -2684,9 +2689,9 @@ elif [ -f "$AT_MARKER" ] && sh "$CARD_ROOT/lsd_jar.sh" loaded $AT_JAR; then
         echo "WARNING: could not remove $AT_JAR; lsd.sh is unchanged." >&2
     fi
 else
-    case "$TRAIN" in
-        *_AU37x_*) echo "Android Auto turns in the cockpit tile: not installed, $AT_WHY." ;;
-    esac
+    if [ "$IS_P5153" -eq 1 ]; then
+        echo "Android Auto turns in the cockpit tile: not installed, $AT_WHY."
+    fi
 fi
 
 # The optional modules use the same listener replacement, but their feature
