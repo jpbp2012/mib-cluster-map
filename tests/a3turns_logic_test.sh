@@ -52,6 +52,7 @@ public class CombiBAPListener {
     public void setManeuverDescriptor(BapManeuverDescriptor[] d, int n) { calls.add("WRONG overload"); }
     void setDistanceToNextManeuver(int d, boolean show, int bar) { calls.add("dist " + d + " " + show + " " + bar); }
     void setTurnToInfo(BapTurnToInfo[] t) { calls.add("street " + t[0].turnToInfo); }
+    void updateBapManeuverState(int s) { calls.add("state " + s); }
 }
 J
 cat > "$T/s/de/audi/tghu/navi/app/cluster/ClusterService.java" <<'J'
@@ -94,34 +95,40 @@ public class Run {
         check(c.isEmpty(), "no file, nothing sent");
         write(route(1, 2, 90, 150, "Rua Augusta"));
         t.step(now += 400);
-        check(c.size() == 4 && c.get(0).equals("rg true") && c.get(1).startsWith("arrow 13/192")
-              && c.get(2).equals("dist 150 true 191") && c.get(3).equals("street Rua Augusta"),
-              "a right turn in 150 m: route on, arrow, distance with bar, street");
+        check(c.size() == 5 && c.get(0).equals("rg true") && c.get(1).startsWith("arrow 13/192")
+              && c.get(2).equals("dist 150 true 191") && c.get(3).equals("street Rua Augusta") && c.get(4).equals("state 3"),
+              "a right turn in 150 m: route on, arrow, distance with bar, street, state distance (the arrow shows)");
         c.clear(); t.step(now += 400);
         check(c.isEmpty(), "unchanged: nothing again");
         write(route(2, 2, 90, 400, "Rua Augusta"));
         c.clear(); t.step(now += 400);
-        check(c.size() == 3 && c.get(1).equals("dist 400 false 0"), "400 m away: distance, no bar, no second route on");
+        check(c.size() == 4 && c.get(1).equals("dist 400 false 0") && c.get(3).equals("state 2"), "400 m away: distance, no bar, state prepare, no second route on");
+        write(route(3, 2, 90, 20, "Rua Augusta"));
+        c.clear(); t.step(now += 400);
+        check(c.size() == 4 && c.get(3).equals("state 4"), "20 m: state now");
+        write(route(4, 2, 90, 1500, "Rua Augusta"));
+        c.clear(); t.step(now += 400);
+        check(c.size() == 4 && c.get(3).equals("state 1"), "1.5 km: state follow");
         c.clear(); t.step(now += 3100);
-        check(c.size() == 3, "refreshed after 3 s");
-        write("seq=3\nactive=1\nmaneuver_type=1\n");
+        check(c.size() == 4, "refreshed after 3 s");
+        write("seq=13\nactive=1\nmaneuver_type=1\n");
         c.clear(); t.step(now += 400);
         check(c.isEmpty(), "torn file skipped");
-        write("seq=4\nwriter=android_auto\nactive=0\nroute_state=0\nend=4\n");
+        write("seq=14\nwriter=android_auto\nactive=0\nroute_state=0\nend=14\n");
         c.clear(); t.step(now += 400);
         check(c.isEmpty(), "route end waits for the grace");
         t.step(now += 1600);
-        check(c.size() == 1 && c.get(0).equals("rg false"), "route end: route off");
+        check(c.size() == 2 && c.get(0).equals("state 0") && c.get(1).equals("rg false"), "route end: state not active, route off");
         DSIResponseContainer.rg = true;
         write(route(5, 1, -90, 80, "Avenida"));
         c.clear(); t.step(now += 400);
         check(c.isEmpty(), "the car's own route is on: nothing sent");
         DSIResponseContainer.rg = false;
         t.step(now += 400);
-        check(c.size() == 4 && c.get(0).equals("rg true") && c.get(1).startsWith("arrow 13/64"), "left turn once the car's route is gone");
+        check(c.size() == 5 && c.get(0).equals("rg true") && c.get(1).startsWith("arrow 13/64") && c.get(4).equals("state 3"), "left turn once the car's route is gone");
         state.delete();
         c.clear(); t.step(now += 400);
-        check(c.size() == 1 && c.get(0).equals("rg false"), "file gone: route off at once");
+        check(c.size() == 2 && c.get(1).equals("rg false"), "file gone: route off at once");
         File log = new File(a[0] + "/tmp/clustermap-a3turns.log");
         check(log.length() > 0, "log written");
         System.out.println("a3turns_logic_test: ok");

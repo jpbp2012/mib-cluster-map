@@ -2662,15 +2662,15 @@ if [ -z "$VS_WHY" ]; then
             if mount -uw /mnt/app 2>/dev/null; then VS_RO=1; fi
             # Sport too, as Classic: a view with no line of its own keeps
             # whatever the last view sent (src/gal_hook.c, not_configured).
-            # Large: Congo's wide area for Android Auto (docs/cluster_cfg.md,
-            # 10.1: 510 at the left while the card shows) set on the car
-            # (29.12 photos): right edge at x 1107, where the cockpit's bottom
-            # bar ends (and his CarPlay wide area, 328+780), bottom 72 so the
-            # Google logo sits above that bar, top 72 under the top bar.
-            # Sport and Classic: the small area above.
-            if { echo "GAL_SECONDARY_LARGE_INSETS=72,72,510,333"; echo "GAL_SECONDARY_SPORT_INSETS=87,75,507,507"; } \
+            # Large (car photos 29.12): centred, so the map and the car are in
+            # the middle; the edges at x 333 and 1107, where the cockpit's
+            # bottom bar ends (Congo's CarPlay wide area, 328+780, too);
+            # bottom 72 so the Google logo sits above that bar, top 90 so the
+            # card stays clear of the top bar's line. Sport and Classic: the
+            # small area above.
+            if { echo "GAL_SECONDARY_LARGE_INSETS=90,72,333,333"; echo "GAL_SECONDARY_SPORT_INSETS=87,75,507,507"; } \
                    >> "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
-                echo "Virtual Cockpit view sync: Large 72,72,510,333 (card, logo and arrival time at the right, above the bottom bar), Classic and Sport 87,75,507,507 (between the dials)."
+                echo "Virtual Cockpit view sync: Large 90,72,333,333 (map centred, logo above the bottom bar), Classic and Sport 87,75,507,507 (between the dials)."
             else
                 echo "WARNING: could not write GAL_SECONDARY_LARGE_INSETS; every view keeps the middle box." >&2
             fi

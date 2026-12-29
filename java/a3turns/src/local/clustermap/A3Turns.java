@@ -46,6 +46,21 @@ public final class A3Turns implements Runnable {
     int lastDir = -1;
     int lastDist = -2;
     int lastBar = -2;
+    int lastState = -1;
+
+    /* DSINavigation.BAPMANEUVERSTATE_*: the cockpit draws the turn's arrow
+     * only while the state is not NOTACTIVE (car test 29.12: distance shown,
+     * tile empty). The car's navigation sends it from its engine; here it
+     * follows the distance. */
+    static final int MS_NOTACTIVE = 0, MS_FOLLOW = 1, MS_PREPARE = 2, MS_DISTANCE = 3, MS_NOW = 4;
+
+    static int maneuverState(int distM) {
+        if (distM < 0) return MS_FOLLOW;
+        if (distM <= 30) return MS_NOW;
+        if (distM <= ManeuverMapper.BAR_FULL_M) return MS_DISTANCE;
+        if (distM <= 1000) return MS_PREPARE;
+        return MS_FOLLOW;
+    }
     String lastRoad = "";
     boolean nativeLogged;
     boolean noServiceLogged;
@@ -151,8 +166,9 @@ public final class A3Turns implements Runnable {
         int bar = barM < 0 ? -1 : barM * 255 / ManeuverMapper.BAR_FULL_M;
         int dist = distPresent && distM >= 0 ? distM : -1;
         boolean starting = !on;
+        int state = maneuverState(dist);
         boolean changed = starting || seq != lastSeq || mapped[0] != lastMain || mapped[1] != lastDir
-                || dist != lastDist || bar != lastBar || !road.equals(lastRoad);
+                || dist != lastDist || bar != lastBar || !road.equals(lastRoad) || state != lastState;
         if (!changed && now - lastPush < REFRESH_MS) {
             return;
         }
@@ -166,6 +182,7 @@ public final class A3Turns implements Runnable {
         invoke(bap, "setDistanceToNextManeuver", new Class[] {Integer.TYPE, Boolean.TYPE, Integer.TYPE},
                 new Object[] {new Integer(dist), new Boolean(bar >= 0), new Integer(bar >= 0 ? bar : 0)});
         sendStreet(bap, road);
+        invoke(bap, "updateBapManeuverState", new Class[] {Integer.TYPE}, new Object[] {new Integer(state)});
 
         on = true;
         lastPush = now;
@@ -175,11 +192,15 @@ public final class A3Turns implements Runnable {
         lastDist = dist;
         lastBar = bar;
         lastRoad = road;
+        if (state != lastState && !icon) {
+            log(sb("state ").append(state).append(" at ").append(dist).append(" m").toString());
+        }
+        lastState = state;
         if (icon) {
             log(sb(starting ? "route on: " : "turn: ").append("type ").append(mType).append(" angle ")
                     .append(anglePresent ? angle : 1000).append(" -> symbol ").append(mapped[0]).append('/')
                     .append(mapped[1]).append(", ").append(dist).append(" m, bar ").append(bar)
-                    .append(", \"").append(road).append("\" (rgType ").append(intField(bap, "rgType", -9))
+                    .append(", \"").append(road).append("\", state ").append(state).append(" (rgType ").append(intField(bap, "rgType", -9))
                     .append(", rgStatus ").append(intField(bap, "rgStatus", -9)).append(')').toString());
         }
     }
@@ -192,7 +213,9 @@ public final class A3Turns implements Runnable {
         lastSeq = -1;
         Object cs = clusterService();
         Object bap = cs == null ? null : field(cs, "combiBAPListener");
+        lastState = -1;
         if (bap != null && !nativeRoute(cs)) {
+            invoke(bap, "updateBapManeuverState", new Class[] {Integer.TYPE}, new Object[] {new Integer(MS_NOTACTIVE)});
             invoke(bap, "setRgActive", new Class[] {Boolean.TYPE}, new Object[] {new Boolean(false)});
         }
         log(sb("route off: ").append(why).toString());

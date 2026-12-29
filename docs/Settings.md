@@ -335,14 +335,23 @@ package, so tell us how they look:
 - **Per view**, with `CLUSTERMAP_VC_VIEW_SYNC=1` (above). On `P5153` with
   the centred box the installer adds this by itself when neither per-view
   line is set: the VIEW button still changes the cockpit's layout, and the
-  Large view gets a wide area (from Congo's, 510 at the left while the card
-  shows) whose right edge is where the cockpit's bottom bar ends, so Google
-  Maps hangs its card, logo and arrival time at the right, above that bar;
-  Classic and Sport keep the small area:
+  Large view gets a centred area as wide as the cockpit's bottom bar (x 333
+  to 1107), so the map and the car are in the middle, Google's logo sits
+  above that bar and the card is clear of the top bar's line; Classic and
+  Sport keep the small area:
 
   ```
-  GAL_SECONDARY_LARGE_INSETS=72,72,510,333
+  GAL_SECONDARY_LARGE_INSETS=90,72,333,333
   GAL_SECONDARY_SPORT_INSETS=87,75,507,507
+  ```
+
+  Google Maps puts its turn card at the top of this area, in the middle (or
+  at the right when the area is very wide), and the car in its middle: the
+  card cannot go left on its own. For the card under the range display
+  instead, at the price of the map and car left of the middle:
+
+  ```
+  GAL_SECONDARY_LARGE_INSETS=90,72,250,600
   ```
 
   Or your own, for example the earlier box, where the Google logo and the
