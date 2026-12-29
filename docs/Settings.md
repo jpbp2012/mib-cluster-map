@@ -620,6 +620,18 @@ stayed there. `CLUSTERMAP_TURN_INFO` is the safer way to get arrows.
 </details>
 
 <details>
+<summary><code>CLUSTERMAP_VIEW_OFF</code>: the car's map in one cockpit view (A3 8V, shipped: off)</summary>
+
+With `CLUSTERMAP_VC_VIEW_SYNC=1` on the A3 8V, `classic`, `large` or `sport`
+hides the phone's map in that view: the cockpit shows the car's own map
+there, so the steering-wheel VIEW button switches between the two. It is
+read again when the file changes, no install needed. Works through the same
+file as the green menu's ClusterMap > 6 and 7 (hide now, show), which hide
+the map at once on every car, Android Auto and CarPlay alike.
+
+</details>
+
+<details>
 <summary><code>CLUSTERMAP_AU37X_COVER</code>: cover art on the Audi A3 8V (shipped: off)</summary>
 
 Audi A3 8V `P5089`, and `P5153` (the same 60645336-byte `lsd.jxe`): `1` shows Android Auto's cover art, title, artist,
