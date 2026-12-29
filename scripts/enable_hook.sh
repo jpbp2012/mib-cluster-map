@@ -570,6 +570,10 @@ for f in /net/rcc/dev/shmem/version.txt /dev/shmem/version.txt; do
         break
     fi
 done
+# This fork's additions are for the Audi A3 8V on the P5153 firmware only:
+# every other train installs exactly as upstream does.
+IS_P5153=0
+case "$TRAIN" in *_AU37x_P5153) IS_P5153=1 ;; esac
 
 # The settings owners have tested, by make (profiles.conf): read here, before
 # the settings copy, which needs the make's "auto" values; used again below.
@@ -1172,10 +1176,11 @@ elif [ "$AIRPLAY_ALLOWED" -ne 1 ]; then
         # Not "needs a port": the same build runs the map on a US A6/A7 (P3237,
         # #176); an owner reading "needs a port" waited instead (#157).
         CARPLAY_WHY="this unit's CarPlay library ($AIRPLAY_NOW bytes) is not car-tested on $TRAIN yet. It runs the CarPlay map on a US Audi A6/A7 (P3237): to try it, add CLUSTERMAP_CARPLAY_TRIAL=857727 to gal_dualscreen.conf and install again (remove the line to undo)"
-    elif [ "$AIRPLAY_NOW" = 703432 ]; then
-        # The A3/Q2/TT build checked against P5089, P5088 and P5098's firmware
-        # (profiles.conf "carplay" lines). An A3 P5153 has the P5089 gal; its
-        # CarPlay library was never sent in, so it is not listed.
+    elif [ "$AIRPLAY_NOW" = 703432 ] && [ "$IS_P5153" -eq 1 ]; then
+        # A3 8V P5153 only: the A3/Q2/TT build checked against P5089, P5088
+        # and P5098's firmware (profiles.conf "carplay" lines). An A3 P5153 has
+        # the P5089 gal; its CarPlay library was never sent in, so it is not
+        # listed. Every other train gets the message below, as before.
         CARPLAY_WHY="this unit's CarPlay library ($AIRPLAY_NOW bytes) is the build checked against the A3 P5089's firmware, but not listed for $TRAIN. To try it, add CLUSTERMAP_CARPLAY_TRIAL=703432 to gal_dualscreen.conf and install again (remove the line to undo), and please report the result"
     elif [ "$AIRPLAY_NOW" = 857735 ]; then
         CARPLAY_WHY="this unit's CarPlay library ($AIRPLAY_NOW bytes) is not car-tested on $TRAIN yet. It runs the CarPlay map on VW K3342 and Audi A6/A7 K3341/P3327, but left an Audi A4 K3346's CarPlay black (#14): CLUSTERMAP_CARPLAY_TRIAL=857735 tries it, as a test you can undo by removing the line"
@@ -2482,19 +2487,15 @@ else
 fi
 
 # The A3 Java modules below fit one interface build (lsd.jxe of 60645336
-# bytes, checked on P5089). Another A3 train with that very build (P5153 is
-# the same gal as P5089) runs the same classes, so the build decides, not the
-# train name: a train with the profiles.conf word, or any AU37x train whose
-# lsd.jxe is that build. A different build is refused with its size shown, so
-# an owner can send it for a check.
+# bytes, checked on P5089). The A3 8V P5153 has that very build (and the same
+# gal as P5089), so it gets them too; every other train only with its
+# profiles.conf word, as before. A different lsd.jxe is still refused with
+# its size shown.
 A3_LSD_SIZE=60645336
 a3_java_fits()
 {
-    case "$TRAIN" in
-        *_AU37x_*) ;;
-        *) train_has "$PROFILES" "$TRAIN" "$1" || return 1 ;;
-    esac
-    return 0
+    [ "$IS_P5153" -eq 1 ] && return 0
+    train_has "$PROFILES" "$TRAIN" "$1"
 }
 
 # ---- Java interface: Android Auto cover art on the A3 8V cockpit (#195) ----

@@ -622,7 +622,7 @@ stayed there. `CLUSTERMAP_TURN_INFO` is the safer way to get arrows.
 <details>
 <summary><code>CLUSTERMAP_AU37X_COVER</code>: cover art on the Audi A3 8V (shipped: off)</summary>
 
-Audi A3 8V whose interface (`/ifs/lsd.jxe`) is the 60645336-byte `P5089` build, on `P5089` or another AU37x train such as `P5153` (`update_result.txt` gives the size otherwise): `1` shows Android Auto's cover art, title, artist,
+Audi A3 8V `P5089`, and `P5153` (the same 60645336-byte `lsd.jxe`): `1` shows Android Auto's cover art, title, artist,
 album and playback time on the cockpit's media tab. By kashavsehra (#195),
 car-tested on his A3. Added only on the exact interface build it was made
 for. Track text is sent immediately; a complete cover image is attached as
