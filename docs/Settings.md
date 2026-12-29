@@ -310,27 +310,38 @@ street, compass). With the earlier 1080p insets (`50,100,75,75`, still
 `auto` on other AU37x trains) Google Maps may put its turn card at the left
 edge, where Classic and Sport cut it off. `P5153` (only; `P5089` keeps the
 earlier values) now gets the first set below by itself (`GAL_SECONDARY_INSETS=auto` with 1080p), and
-CarPlay the middle area (`420x320` at `510,90`) unless
+CarPlay Congo's middle area (`420x320` at `510,90`; his Large-view area
+needs a CarPlay area per view, which this player has not yet) unless
 `CLUSTERMAP_CARPLAY_INSETS` or `_INSETS_PX` is set. `50,100,75,75` in the
 file puts the earlier look back. Measured on A3 8V cars by Congo
 ([Audi_WiFi_SmartPhone_AltScreen](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen),
-`docs/cluster_cfg.md`, 18-19.12.2026); they were not tried with this
+`docs/cluster_cfg.md`, 18-22.12.2026; only his numbers are used here, not his code); they were not tried with this
 package, so tell us how they look:
 
 - **One set for every view, no View sync needed** (Android Auto, 1080p
-  stream): a safe box in the middle, 350 wide, clear of the bottom bar.
-  Google Maps then centres its card, the car's arrow and the arrival time
-  between the dials in all three views:
+  stream): Congo's A3 area for the small views (311x270 at the top edge 75 of
+  Android Auto's 1280x392 picture), 350x313 in the window, just above the
+  bottom bar. Google Maps then centres its card, the car's arrow and the
+  arrival time between the dials in all three views:
 
   ```
-  GAL_SECONDARY_INSETS=85,75,545,545
+  GAL_SECONDARY_INSETS=87,55,545,545
   ```
 
 - **Per view**, with `CLUSTERMAP_VC_VIEW_SYNC=1` (above). On `P5153` with
-  the centred box the installer adds this by itself when
-  neither per-view line is set: the VIEW button still changes the cockpit's
-  layout, the Large view gives Google Maps the width up to the left gauge,
-  and the box keeps its bottom and right edge, so the Google logo and the
+  the centred box the installer adds this by itself when neither per-view
+  line is set: the VIEW button still changes the cockpit's layout, and the
+  Large view gets Congo's wide area for Android Auto (200 px at the sides,
+  510 at the left while the card shows, 50 at the bottom), where Google Maps
+  hangs its card and the arrival time at the right and the car sits right of
+  the middle; Classic and Sport keep the small area:
+
+  ```
+  GAL_SECONDARY_LARGE_INSETS=0,52,510,200
+  GAL_SECONDARY_SPORT_INSETS=87,55,545,545
+  ```
+
+  Or your own, for example the earlier box, where the Google logo and the
   arrival line stay in the same place in every view:
 
   ```
@@ -338,11 +349,10 @@ package, so tell us how they look:
   GAL_SECONDARY_SPORT_INSETS=85,75,545,545
   ```
 
-  Or your own, for example the Large view between both gauges
-  (the logo then moves right in Large):
+  or the Large view between both gauges:
 
   ```
-  GAL_SECONDARY_INSETS=85,75,545,545
+  GAL_SECONDARY_INSETS=87,55,545,545
   GAL_SECONDARY_LARGE_INSETS=85,75,328,332
   GAL_SECONDARY_SPORT_INSETS=72,57,88,965
   ```
@@ -390,7 +400,7 @@ and it costs processor time. Use one or the other; both take precedence over
 
 - **1080p** needs the hardware decoder (`GAL_PLAYER_DECODER=hw`). `auto` is 1
   on the Audi A3/S3/RS3 8V `P5089` (with DPI 160 and insets `50,100,75,75`)
-  and `P5153` (insets `85,75,545,545`, [why](#a3-visible-everywhere)),
+  and `P5153` (insets `87,55,545,545`, [why](#a3-visible-everywhere)),
   and 0 elsewhere.
 - **720p on VW, Skoda and SEAT is always decoded in software**, even with
   `GAL_PLAYER_DECODER=hw` (see `GAL_PLAYER_HW_HD`). That is heavy work for the
