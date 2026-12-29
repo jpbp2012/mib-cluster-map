@@ -326,8 +326,8 @@ package, so tell us how they look:
   GAL_SECONDARY_INSETS=85,75,545,545
   ```
 
-- **Per view**, with `CLUSTERMAP_VC_VIEW_SYNC=1` (above). On `P5089` and
-  `P5153` with the centred box the installer adds this by itself when
+- **Per view**, with `CLUSTERMAP_VC_VIEW_SYNC=1` (above). On `P5153` with
+  the centred box the installer adds this by itself when
   neither per-view line is set: the VIEW button still changes the cockpit's
   layout, the Large view gives Google Maps the width up to the left gauge,
   and the box keeps its bottom and right edge, so the Google logo and the

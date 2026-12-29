@@ -2592,20 +2592,17 @@ if [ -z "$VS_WHY" ]; then
             mount -ur /mnt/app 2>/dev/null || true
         fi
         echo "Virtual Cockpit view sync: on; steering-wheel VIEW button switches per-view insets automatically (after a reboot)."
-        # A3 8V P5089 / P5153 with the centred 1080p box (85,75,545,545, the
+        # A3 8V P5153 (this fork) with the centred 1080p box (85,75,545,545, the
         # auto value): the Large view gets the width up to the left gauge,
         # with the same bottom and right edge, so the VIEW button changes
         # Google Maps' layout while its logo (bottom right of the box) and
         # the arrival line stay where they are. Classic and Sport keep the
         # middle box. Only where the owner set neither per-view line.
         VS_A3_BOX=0
-        case "$TRAIN" in
-            *_AU37x_P5089|*_AU37x_P5153)
-                if [ "$FRAME_MODE" = 1080p ] &&
-                   grep -q '^GAL_SECONDARY_INSETS=85,75,545,545[ 	]*$' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
-                    VS_A3_BOX=1
-                fi ;;
-        esac
+        if [ "$IS_P5153" -eq 1 ] && [ "$FRAME_MODE" = 1080p ] &&
+           grep -q '^GAL_SECONDARY_INSETS=85,75,545,545[ 	]*$' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+            VS_A3_BOX=1
+        fi
         if [ "$VS_A3_BOX" -eq 1 ] &&
            ! grep -q '^GAL_SECONDARY_LARGE_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null &&
            ! grep -q '^GAL_SECONDARY_SPORT_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
