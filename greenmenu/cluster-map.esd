@@ -66,6 +66,10 @@ script
     value   sys 1 0x0100 "/fs/sda0/ClusterMap/GEM/map_show.sh"
     label   "7. Show the phone's map again"
 
+script
+    value   sys 1 0x0100 "/fs/sda0/ClusterMap/GEM/map_keep.sh"
+    label   "8. Hide the phone's map now and after restarts"
+
 ###########################################################################################
 screen ClusterMapAndroidAuto ClusterMap
 

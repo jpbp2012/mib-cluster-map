@@ -28,6 +28,10 @@
  * the unit clears it. Idea and first version by jpbp2012.
  */
 #define FC_OFF_PATH          "/tmp/clustermap.off"
+/* The same, kept on the unit's flash beside the settings: hidden across
+ * restarts until "Show the phone's map again" removes it (map_keep.sh, by
+ * jpbp2012). */
+#define FC_OFF_KEEP_PATH     "/mnt/app/eso/lib/gal_dualscreen/clustermap.off"
 
 typedef enum {
     FC_YIELD_NONE = 0,   /* no change */

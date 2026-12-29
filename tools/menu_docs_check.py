@@ -31,6 +31,7 @@ GREEN_ONLY = {
     'restart.sh': 'on the page as the installed soft_restart.sh',
     'map_hide.sh': 'on the page as MAP_SHOWN (Show/hide cluster map)',
     'map_show.sh': 'on the page as MAP_SHOWN (Show/hide cluster map)',
+    'map_keep.sh': 'hide also after restarts: green menu only for now (the page is a separate build)',
     'reboot.sh': 'restarts the whole unit, no setting; the power button does the same',
     'speed_badge_circle.sh': 'on the page as CLUSTERMAP_SPEED_BADGE_STYLE',
     'speed_place_top_left.sh': 'on the page as the CLUSTERMAP_SPEED_BADGE_LEFT, _RIGHT, _TOP and _BOTTOM rows',

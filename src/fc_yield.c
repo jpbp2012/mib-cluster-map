@@ -67,7 +67,7 @@ int fc_yield_poll(long long now_ms)
     default:
         break;
     }
-    exists = stat(FC_OFF_PATH, &st) == 0;
+    exists = stat(FC_OFF_PATH, &st) == 0 || stat(FC_OFF_KEEP_PATH, &st) == 0;
     if (exists != g_off) {
         g_off = exists;
         gal_hook_logf("event=focus.owner_off result=%s fix=focus_control", exists ? "hidden" : "shown");

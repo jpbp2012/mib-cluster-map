@@ -31,6 +31,8 @@ YIELD_SEEN=
 YIELDING=0
 # The owner hid the phone's map (scripts/map_hide.sh): no time limit.
 OFF=/tmp/clustermap.off
+# The kept one (scripts/map_keep.sh): hidden across restarts too.
+OFF_KEEP=/mnt/app/eso/lib/gal_dualscreen/clustermap.off
 HIDDEN=0
 PLAYER_PID=
 PLAYER_START=0
@@ -69,7 +71,7 @@ stop_player() {
 
 # True while the owner has the phone's map hidden.
 owner_hid() {
-    if [ -f "$OFF" ]; then
+    if [ -f "$OFF" ] || [ -f "$OFF_KEEP" ]; then
         if [ $HIDDEN -eq 0 ]; then log "hidden by the owner"; fi
         HIDDEN=1
         return 0
