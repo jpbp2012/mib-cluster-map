@@ -622,7 +622,7 @@ stayed there. `CLUSTERMAP_TURN_INFO` is the safer way to get arrows.
 <details>
 <summary><code>CLUSTERMAP_AU37X_COVER</code>: cover art on the Audi A3 8V (shipped: off)</summary>
 
-Audi A3 8V `P5089` only: `1` shows Android Auto's cover art, title, artist,
+Audi A3 8V whose interface (`/ifs/lsd.jxe`) is the 60645336-byte `P5089` build, on `P5089` or another AU37x train such as `P5153` (`update_result.txt` gives the size otherwise): `1` shows Android Auto's cover art, title, artist,
 album and playback time on the cockpit's media tab. By kashavsehra (#195),
 car-tested on his A3. Added only on the exact interface build it was made
 for. Track text is sent immediately; a complete cover image is attached as
@@ -633,7 +633,8 @@ soon as it is available, and later artwork updates are still accepted.
 <details>
 <summary><code>CLUSTERMAP_VC_VIEW_SYNC</code>: follow the Virtual Cockpit View button (shipped: off)</summary>
 
-Audi A3 8V `P5089`, and as a test the Audi TT 8S `P5098` (#99: every class
+Audi A3 8V with the same 60645336-byte interface build as for the cover art
+(`P5089`, `P5153`), and as a test the Audi TT 8S `P5098` (#99: every class
 and method the detector uses is the same code there; not car-tested on a TT
 yet): `1` enables the optional Java detector for Classic, Large and Sport view
 changes. It adds one option to `lsd.sh`'s Java line (a copy of the file is
