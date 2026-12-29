@@ -281,8 +281,8 @@ on `auto` follows it without editing anything.
 | Audi A4 B9 1440×455 (`K3346`), *auto* | 140 | `40,40,127,127` | mariuszhejnold-arch, #14 |
 | Audi Q5 FY 1440×455 (`K3346`), *auto* | 140 | `40,40,127,127` | pioottr20, #96 (context 72) |
 | Audi Q5 FY, smaller card, car above the bottom bar | 100 | `40,90,127,127` | pioottr20, #96 |
-| Audi A3/S3/RS3 8V 1440×455 (`P5089`, `P5153`), 1080p, *auto* on this branch: card, car, arrival time and Google logo between the dials in every view | 160 | `85,75,545,545` | Congo's A3 measurements (Audi_WiFi_SmartPhone_AltScreen); not yet car-tested with this package |
-| Audi A3/S3/RS3 8V 1440×455 (`P5089`), 1080p, *auto* from v1.2.12 (other AU37x trains still) | 160 | `50,100,75,75` | kashavsehra and getmarch1, #192 (1080p, hardware decoder) |
+| Audi A3/S3/RS3 8V 1440×455 (`P5153`), 1080p, *auto* in this fork: card, car, arrival time and Google logo between the dials in every view | 160 | `85,75,545,545` | Congo's A3 measurements (Audi_WiFi_SmartPhone_AltScreen); not yet car-tested with this package |
+| Audi A3/S3/RS3 8V 1440×455 (`P5089`), 1080p, *auto* since v1.2.12 | 160 | `50,100,75,75` | kashavsehra and getmarch1, #192 (1080p, hardware decoder) |
 | Audi A3 8V (`P5089`), car centred with no route, card clear during one | 150 | `50,50,250,250`; Large the same | respringlo, #232 (Google Maps still shifts left during a route; Waze stays centred) |
 | Audi A3/S3 8V 1440×455 (`P5089` without 1080p, `P5153`), *auto* | 100 | `60,150,10,10` | kashavsehra, #51 and #78 (tuned with **Sharper map ON**; smaller cards, car centred; context 70) |
 | Audi A3/S3 8V, the values before v1.2.0 | 140 | `40,40,127,127` | kashavsehra, #51 |
@@ -304,8 +304,7 @@ GAL_SECONDARY_DPI=160
 GAL_SECONDARY_INSETS=45,85,75,75
 ```
 
-Since v1.2.12 the A3 8V `P5089` gets this by itself; on this branch with
-insets `85,75,545,545` (`P5089` and `P5153`), before with `50,100,75,75`.
+Since v1.2.12 the A3 8V `P5089` gets this by itself, with insets `50,100,75,75`.
 
 **Insets with Sharper map (full frame) on a 1440×455 Audi:** the first 114 lines top
 and bottom count as the old margin band, so a top or bottom inset of 114 or less

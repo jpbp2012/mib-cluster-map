@@ -300,7 +300,7 @@ cover art, and either or both can be selected in the settings.
 </details>
 
 <details>
-<summary><a id="a3-visible-everywhere"></a>Audi A3 8V: the turn card and arrival time visible in every cockpit view (the default on P5089 / P5153 with 1080p; not car-tested here yet)</summary>
+<summary><a id="a3-visible-everywhere"></a>Audi A3 8V: the turn card and arrival time visible in every cockpit view (the default on P5153 with 1080p; not car-tested here yet)</summary>
 
 The A3's Virtual Cockpit shows the whole map only in the Large view; Classic
 and Sport show only its middle, between the dials, and in the Large view the
@@ -308,8 +308,8 @@ small gauges cover both edges (x below about 328 and above about 1112 of the
 1440 pixels) and a bar of about 55-60 pixels runs along the bottom (altitude,
 street, compass). With the earlier 1080p insets (`50,100,75,75`, still
 `auto` on other AU37x trains) Google Maps may put its turn card at the left
-edge, where Classic and Sport cut it off. `P5089` and `P5153` now get the
-first set below by themselves (`GAL_SECONDARY_INSETS=auto` with 1080p), and
+edge, where Classic and Sport cut it off. `P5153` (only; `P5089` keeps the
+earlier values) now gets the first set below by itself (`GAL_SECONDARY_INSETS=auto` with 1080p), and
 CarPlay the middle area (`420x320` at `510,90`) unless
 `CLUSTERMAP_CARPLAY_INSETS` or `_INSETS_PX` is set. `50,100,75,75` in the
 file puts the earlier look back. Measured on A3 8V cars by Congo
@@ -377,8 +377,8 @@ and it costs processor time. Use one or the other; both take precedence over
 `CLUSTERMAP_FULL_FRAME`.
 
 - **1080p** needs the hardware decoder (`GAL_PLAYER_DECODER=hw`). `auto` is 1
-  on the Audi A3/S3/RS3 8V `P5089` and `P5153` (with DPI 160 and insets
-  `85,75,545,545`, [why](#a3-visible-everywhere)),
+  on the Audi A3/S3/RS3 8V `P5089` (with DPI 160 and insets `50,100,75,75`)
+  and `P5153` (insets `85,75,545,545`, [why](#a3-visible-everywhere)),
   and 0 elsewhere.
 - **720p on VW, Skoda and SEAT is always decoded in software**, even with
   `GAL_PLAYER_DECODER=hw` (see `GAL_PLAYER_HW_HD`). That is heavy work for the

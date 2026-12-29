@@ -570,6 +570,10 @@ for f in /net/rcc/dev/shmem/version.txt /dev/shmem/version.txt; do
         break
     fi
 done
+# This fork's additions are for the Audi A3 8V on the P5153 firmware only:
+# every other train installs exactly as upstream does.
+IS_P5153=0
+case "$TRAIN" in *_AU37x_P5153) IS_P5153=1 ;; esac
 
 # The settings owners have tested, by make (profiles.conf): read here, before
 # the settings copy, which needs the make's "auto" values; used again below.
@@ -1346,14 +1350,13 @@ if [ "$CARPLAY_OK" -eq 1 ]; then
         SAFE_Y=$1; SAFE_B=$2; SAFE_X=$3; SAFE_R=$4
         echo "CarPlay map: insets from CLUSTERMAP_CARPLAY_INSETS_PX (window pixels of ${CP_W}x${CP_H})"
     elif [ "$CP_OWN_INSETS" -eq 0 ] && [ "${CP_W}x${CP_H}" = 1440x454 ]; then
-        case "$TRAIN" in
-            *_AU37x_P5089|*_AU37x_P5153)
-                # A3 8V: the middle, 420x320 at 510,90, as Android Auto's
-                # box above: the card, the car and the arrival line between
-                # the dials in every view (Congo's A3 "small" area).
-                SAFE_Y=90; SAFE_B=44; SAFE_X=510; SAFE_R=510
-                echo "CarPlay map: safe area in the middle by default on the A3 8V (CLUSTERMAP_CARPLAY_INSETS_PX to change it)" ;;
-        esac
+        if [ "$IS_P5153" -eq 1 ]; then
+            # A3 8V P5153 (this fork): the middle, 420x320 at 510,90, as
+            # Android Auto's box: the card, the car and the arrival line
+            # between the dials in every view (Congo's A3 "small" area).
+            SAFE_Y=90; SAFE_B=44; SAFE_X=510; SAFE_R=510
+            echo "CarPlay map: safe area in the middle by default on the A3 8V P5153 (CLUSTERMAP_CARPLAY_INSETS_PX to change it)"
+        fi
     fi
     if carplay_safearea "$CP_W" "$CP_H" "$SAFE_Y" "$SAFE_B" "$SAFE_X" "$SAFE_R"; then
         echo "CarPlay map: safe area ${SAFE_W}x${SAFE_H} at ${SAFE_X},${SAFE_Y} (from the insets)"

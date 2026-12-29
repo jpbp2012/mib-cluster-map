@@ -470,7 +470,7 @@ the dials but the Android Auto map is right (#19).
 | Car | Settings | From |
 |---|---|---|
 | Audi A6/A7 C7.5 800×298 (`K3663`), Waze, card on the left clear of the dial | `CLUSTERMAP_CARPLAY_FRAME_SCALE=160`, `CLUSTERMAP_CARPLAY_INSETS=40,110,140,127`, `CLUSTERMAP_CARPLAY_CARD_POSITION=left`, `CLUSTERMAP_CARPLAY_SPEEDLIMIT=yes` | mitkoter #200, kapocius #258 (a second car) |
-| Audi A3 8V 1440×455 (`P5089`, `P5153`), Large view, card and car centred, arrival line above the bottom bar | `CLUSTERMAP_CARPLAY_INSETS_PX=90,75,328,332`, `CLUSTERMAP_CARPLAY_CARD_POSITION=top` ([more](Settings.md#a3-visible-everywhere)) | Congo's A3 measurements (Audi_WiFi_SmartPhone_AltScreen), not yet tried with this package |
+| Audi A3 8V 1440×455 (`P5153`: the default is the middle area, 420x320 at 510,90), Large view, card and car centred, arrival line above the bottom bar | `CLUSTERMAP_CARPLAY_INSETS_PX=90,75,328,332`, `CLUSTERMAP_CARPLAY_CARD_POSITION=top` ([more](Settings.md#a3-visible-everywhere)) | Congo's A3 measurements (Audi_WiFi_SmartPhone_AltScreen), not yet tried with this package |
 | Audi A6 C7.5 800×298 (`K3663`), Google Maps, arrival time showing | `CLUSTERMAP_CARPLAY_FRAME_SCALE=130`, `CLUSTERMAP_CARPLAY_CARD_POSITION=left`, `CLUSTERMAP_CARPLAY_ETA=yes`, `GAL_SECONDARY_INSETS=40,127,127,127` | MarcoDS1211 #258 |
 
 On the A6/A7, `CLUSTERMAP_CARPLAY_SCALE` alone changed nothing with Waze
