@@ -210,7 +210,7 @@ run add NavActiveIgnore.jar "$T/Test.jar" > "$T/out" 2>&1 || bad "au37x other ja
 cmp -s "$lsd" "$T/au37x.sh" && ok "au37x other jar: lsd.sh not edited" || bad "au37x other jar: lsd.sh was edited"
 run remove NavActiveIgnore.jar > "$T/out" 2>&1 || bad "au37x other jar: remove failed: $(cat "$T/out")"
 cmp -s "$lsd" "$T/au37x.sh" && ok "au37x other jar: lsd.sh still the same after remove" || bad "au37x other jar: lsd.sh changed by remove"
-for helper in AAcoverart_hook.jar VCViewSwitch.jar; do
+for helper in AAcoverart_hook.jar VCViewSwitch.jar ClusterMapA3Turns.jar; do
     run add "$helper" "$T/Test.jar" > "$T/out" 2>&1 || bad "au37x helper $helper: add failed: $(cat "$T/out")"
     cmp -s "$lsd" "$T/au37x.sh" && ok "au37x helper $helper: lsd.sh not edited" || bad "au37x helper $helper: lsd.sh was edited"
     run remove "$helper" > "$T/out" 2>&1 || bad "au37x helper $helper: remove failed: $(cat "$T/out")"

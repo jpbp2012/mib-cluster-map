@@ -987,6 +987,27 @@ the cockpit, with the distance and the bar counting down (#215). Install
 again and reboot. The other two are for testing when asked: `_PATH=direct`
 writes to the HUD directly, `_SIDESTREETS=0` leaves out the side streets.
 
+<a id="a3-turns"></a>On the **Audi A3 8V** with the `P5153` firmware (this
+fork's addition; `P5089` and other cars as upstream) the same setting puts the phone's
+turn in the Virtual Cockpit's own turn tile, where the car's navigation shows
+its turns: arrow, distance with its bar, and the street to turn into
+(`ClusterMapA3Turns.jar`, started with the other A3 Java modules). It goes
+through the navigation's own BAP cockpit calls, checked in that `lsd.jxe`;
+the centre screen's navigation is not touched, and a route of the car's own
+navigation always wins. Not car-tested yet: what it did is in
+`/tmp/clustermap-a3turns.log` (Save logs to SD takes it). `touch
+/tmp/clustermap-a3turns-off` stops it until a restart. `_PATH` and
+`_SIDESTREETS` do nothing there.
+
+<a id="turns"></a>Audi A3 8V `P5153` only: `CLUSTERMAP_TURNS` picks whose turn instructions you see:
+`phone` (shipped) the phone's own card in its map; `both` the phone's card
+and the cockpit's own turn tile (it sets `GAL_NAV_RGD_STATE=1` for you);
+`car` the tile only, and CarPlay then draws its map without the card
+(`CLUSTERMAP_CARPLAY_VIEW=map`). Android Auto has no switch for its card:
+Google Maps always draws it, at the top of the safe area
+(`GAL_SECONDARY_INSETS`), so `car` keeps it on Android Auto. Your own
+`GAL_NAV_RGD_STATE` or `CLUSTERMAP_CARPLAY_VIEW` line wins.
+
 </details>
 
 The settings below come with the wheel zoom above, for `K3663`. Each has its

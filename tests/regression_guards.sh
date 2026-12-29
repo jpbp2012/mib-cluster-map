@@ -191,7 +191,7 @@ grep -q '^region[0-9]* = "Korea"' tools/make_metainfo.py ||
 #     must start over past a cap; a new one is listed here with how it is
 #     capped, or this fails. (clustermap_apply.log: one installer run, written
 #     anew by each change from the settings page.)
-LOGS_CAPPED="clustermap-carkey.log clustermap-calllog.log clustermap-heater.log clustermap-telkey.log clustermap-mediatext.log clustermap-wheelkeys.log gal_dualscreen.log stream-player.log clustermap-gfxstate.log clustermap-wheelzoom.log clustermap-cover.log aacoverart.log vcviewswitch.log carplay_cluster.log stream-player-carplay.log mib-settings-ui.log mib-settings.log clustermap_apply.log clustermap-softkeys.log clustermap-aainput.log clustermap-aatouch.log clustermap-speedbadge.log carplay_nav_voice.log"
+LOGS_CAPPED="clustermap-carkey.log clustermap-calllog.log clustermap-heater.log clustermap-telkey.log clustermap-mediatext.log clustermap-wheelkeys.log gal_dualscreen.log stream-player.log clustermap-gfxstate.log clustermap-a3turns.log clustermap-wheelzoom.log clustermap-cover.log aacoverart.log vcviewswitch.log carplay_cluster.log stream-player-carplay.log mib-settings-ui.log mib-settings.log clustermap_apply.log clustermap-softkeys.log clustermap-aainput.log clustermap-aatouch.log clustermap-speedbadge.log carplay_nav_voice.log"
 for L in `grep -rhoE '/tmp/[A-Za-z0-9_.-]+\.log' src carplay java player scripts greenmenu 2>/dev/null | sed 's|.*/||' | sort -u`; do
     case " $LOGS_CAPPED altscreen111.log VCAndroidAuto.log " in
         *" $L "*) ;;
@@ -207,6 +207,7 @@ grep -q '^#CLUSTERMAP_CARPLAY_NAV_VOICE=' config/gal_dualscreen.conf || bad "the
 grep -q -- '-gt 1048576' carplay/carplay_cluster.sh || bad "stream-player-carplay.log lost its cap"
 [ `grep -rl 'capped.length() > 65536L' java/androidadio/src java/a3bootstrap/src | wc -l` -ge 4 ] || bad "aacoverart.log lost its cap in a writer"
 grep -q 'LOG_MAX = ' java/gfxkeep/src/local/clustermap/GfxKeep.java || bad "clustermap-gfxstate.log lost its cap"
+grep -q 'LOG_MAX = ' java/a3turns/src/local/clustermap/A3Turns.java || bad "clustermap-a3turns.log lost its cap"
 for J in WheelZoom CarKey TelKey MediaText WheelKeys CallLog HeaterKey; do grep -q "LOG_MAX = " java/wheelzoom/src/local/clustermap/$J.java || bad "$J log lost its cap"; done
 grep -q 'SOFTKEY_LOG_MAX = 16384' java/softkeys/src/local/clustermap/SoftkeyDpad.java || bad "clustermap-softkeys.log lost its cap"
 # mib-settings' own logs: capped at 64 KB in its UiLog.java and mset.sh; the setter is checked when a card carries it.

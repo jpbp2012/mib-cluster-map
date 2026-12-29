@@ -31,6 +31,7 @@ public class AndroidAuto2ListenerDistributor implements DSIAndroidAuto2Listener 
             }
         } catch (Throwable t) {}
         invokeViewSwitch("start", new Class[0], new Object[0]);
+        startTurns();
         discoverReferences(context);
     }
 
@@ -189,6 +190,14 @@ public class AndroidAuto2ListenerDistributor implements DSIAndroidAuto2Listener 
             bridgeState = -1;
             return false;
         }
+    }
+
+    /* ClusterMapA3Turns.jar (java/a3turns), when the installer added it:
+     * Android Auto's turns in the cockpit's own turn tile. */
+    private static void startTurns() {
+        try {
+            Class.forName("local.clustermap.A3Turns").getMethod("start", new Class[0]).invoke(null, new Object[0]);
+        } catch (Throwable t) {}
     }
 
     private static void invokeViewSwitch(String method, Class[] types, Object[] args) {
