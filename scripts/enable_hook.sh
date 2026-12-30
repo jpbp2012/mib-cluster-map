@@ -1084,12 +1084,23 @@ if grep -q '^GAL_VC_LAYOUTS=auto[ 	]*$' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf"
        grep -q "^GAL_VC_CONTEXT=$CAR_CONTEXT[ 	]*\$" "$PRELOAD_WRITE_DIR/gal_dualscreen.conf"; then
         VC_VIEWS="72:3:33/74:3:20,102,101,33"
         # A3 8V P5153 (this fork): with the Audi turn tile on (CLUSTERMAP_TURNS
-        # not phone), the route layout 74 keeps the tile's windows (20 route
-        # guidance, 102/101 its backgrounds) above the phone's map instead of
-        # hiding them (car test 31.12: the tile stayed empty in Large).
+        # not phone) the route layouts keep the tile instead of hiding it
+        # (car test 31.12: the tile stayed empty in Large). Window 20 is the
+        # car's own navigation map (the Classic dial showed the Audi map, not
+        # an arrow), 102/101 the tile's backgrounds, where the cockpit draws
+        # its own arrow from the turns we send. CLUSTERMAP_TURN_TILE=arrow
+        # (the default) leaves 20 out, so the tile has the Audi arrow; map
+        # keeps it (the car's map in the tile).
         VC_TURNS=`sed -n 's/^CLUSTERMAP_TURNS=\([a-z]*\)[ 	]*$/\1/p' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+        VC_TILE=`sed -n 's/^CLUSTERMAP_TURN_TILE=\([a-z]*\)[ 	]*$/\1/p' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
         if [ "$IS_P5153" -eq 1 ] && [ "$VC_TURNS" != phone ]; then
-            VC_VIEWS="72:3:33/74:20,102,101,3:20,102,101,33"
+            if [ "$VC_TILE" = map ]; then
+                VC_VIEWS="72:3:33/74:20,102,101,3:20,102,101,33"
+                echo "Turn tile: the car's own map in it (CLUSTERMAP_TURN_TILE=map)."
+            else
+                VC_VIEWS="72:3:33/73:102,101:20,102,101/74:102,101,3:20,102,101,33"
+                echo "Turn tile: the Audi arrow, drawn by the cockpit from the phone's turns (CLUSTERMAP_TURN_TILE=map shows the car's map instead)."
+            fi
         fi
         if [ "$CAR_CONTEXT" != 72 ]; then VC_VIEWS="$CAR_CONTEXT:3:33/$VC_VIEWS"; fi
     fi
