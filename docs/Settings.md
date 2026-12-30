@@ -336,15 +336,19 @@ package, so tell us how they look:
 - **Per view**, with `CLUSTERMAP_VC_VIEW_SYNC=1` (above). On `P5153` with
   the centred box the installer adds this by itself when neither per-view
   line is set: the VIEW button still changes the cockpit's layout, and the
-  Large view gets the wide area chosen in Congo's VC area tool
-  (`wide_side 192`, `wide_top 0`, `wide_bottom 67` of 1280x392): centred,
-  1008 wide, Google's logo above the bottom bar; Classic and Sport keep the
-  small area:
+  Large view gets the wide area chosen in Congo's VC area tool, centred,
+  Google's logo above the bottom bar; Classic and Sport keep the small area.
+  With the Audi turn tile on (`CLUSTERMAP_TURNS=car`, the default) the area
+  is narrower (`wide_side 315`, `wide_bottom 58` of 1280x392), so the tile
+  has room beside Google's card:
 
   ```
-  GAL_SECONDARY_LARGE_INSETS=0,78,216,216
+  GAL_SECONDARY_LARGE_INSETS=0,67,354,354
   GAL_SECONDARY_SPORT_INSETS=86,70,515,514
   ```
+
+  With `CLUSTERMAP_TURNS=phone` (Google's turns only) it is wider
+  (`wide_side 192`, `wide_bottom 67`): `GAL_SECONDARY_LARGE_INSETS=0,78,216,216`.
 
   Or your own, for example the earlier box, where the Google logo and the
   arrival line stay in the same place in every view:

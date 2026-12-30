@@ -2668,12 +2668,17 @@ if [ -z "$VS_WHY" ]; then
             # Sport too, as Classic: a view with no line of its own keeps
             # whatever the last view sent (src/gal_hook.c, not_configured).
             # Large: the wide area the owner chose in Congo's VC area tool
-            # (30.12: wide_side 192, wide_top 0, wide_bottom 67 of Android
-            # Auto's 1280x392), in window pixels: 1008x377, centred, Google's
-            # logo above the bottom bar. Sport and Classic: the small area.
-            if { echo "GAL_SECONDARY_LARGE_INSETS=0,78,216,216"; echo "GAL_SECONDARY_SPORT_INSETS=86,70,515,514"; } \
+            # (30.12, Android Auto's 1280x392), in window pixels. With the
+            # Audi turn tile on (CLUSTERMAP_TURNS car/both) a narrower one,
+            # wide_side 315, wide_bottom 58 -> 0,67,354,354, so the cockpit's
+            # own tile has room beside Google's card; without it (phone)
+            # wide_side 192, wide_bottom 67 -> 0,78,216,216. Sport and
+            # Classic: the small area.
+            if [ -n "$TURNS" ]; then VS_LARGE=0,67,354,354; VS_WHY="Audi turn tile on"
+            else VS_LARGE=0,78,216,216; VS_WHY="Google's turns only"; fi
+            if { echo "GAL_SECONDARY_LARGE_INSETS=$VS_LARGE"; echo "GAL_SECONDARY_SPORT_INSETS=86,70,515,514"; } \
                    >> "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
-                echo "Virtual Cockpit view sync: Large 0,78,216,216 (map centred, Google's logo above the bottom bar), Classic and Sport 86,70,515,514 (between the dials)."
+                echo "Virtual Cockpit view sync: Large $VS_LARGE (map centred, $VS_WHY), Classic and Sport 86,70,515,514 (between the dials)."
             else
                 echo "WARNING: could not write GAL_SECONDARY_LARGE_INSETS; every view keeps the middle box." >&2
             fi
