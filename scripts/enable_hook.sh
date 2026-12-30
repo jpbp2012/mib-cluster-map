@@ -2539,10 +2539,10 @@ if [ -z "$AC_WHY" ]; then
         AC_ACTIVE=1
         if mount -uw /mnt/app 2>/dev/null; then
             : > "$AC_MARKER"
-            # A3 8V P5153 (this fork): the jar reads gal's cover files _1 to
-            # _8, the newest first, with this marker (car test 31.12: the new
-            # cover was in _3, and 1..2 kept the old one). Other trains: as
-            # upstream, no marker.
+            # A3 8V P5153 (this fork): the jar reads every one of gal's cover
+            # files, the newest first, with this marker (car test 31.12: the
+            # new cover was in _3, and 1..2 kept the old one). Other trains:
+            # as upstream, no marker.
             if [ "$IS_P5153" -eq 1 ]; then
                 : > /mnt/app/eso/hmi/lsd/.aacover_any_index
             else

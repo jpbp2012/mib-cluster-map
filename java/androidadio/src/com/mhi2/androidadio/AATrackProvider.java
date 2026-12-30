@@ -616,38 +616,54 @@ public class AATrackProvider {
     /* Audi A3 8V P5153 (mib-cluster-map fork, the installer leaves this
      * marker there only): gal numbers its cover files on from 1, and a car
      * test (31.12) had the new cover in _3, which 1..2 never reads, so the
-     * cockpit kept the old one. With the marker: _1 to _8, the newest first.
-     * Without it, 1 then 2, as before. */
+     * cockpit kept the old one. With the marker: every
+     * /tmp/gal_albumArt_<n>.png there is, the newest first. Without it, 1
+     * then 2, as before. */
     private static final String ANY_INDEX_MARKER = "/mnt/app/eso/hmi/lsd/.aacover_any_index";
-    private static final int ANY_INDEX_MAX = 8;
     private static int anyIndex = -1;
 
     private static int[] artworkOrder() {
         if (anyIndex < 0) anyIndex = new File(ANY_INDEX_MARKER).exists() ? 1 : 0;
         if (anyIndex == 0) return new int[]{1, 2};
-        int[] order = new int[ANY_INDEX_MAX];
-        long[] when = new long[ANY_INDEX_MAX];
-        for (int i = 0; i < ANY_INDEX_MAX; i++) {
-            order[i] = i + 1;
-            StringBuffer path = new StringBuffer("/tmp/gal_albumArt_");
-            path.append(i + 1).append(".png");
-            File f = new File(path.toString());
-            when[i] = f.exists() ? f.lastModified() : -1L;
-        }
-        /* newest first; on the same time the higher number (written later) */
-        for (int i = 1; i < ANY_INDEX_MAX; i++) {
-            int o = order[i];
-            long w = when[i];
-            int j = i - 1;
-            while (j >= 0 && (when[j] < w || (when[j] == w && order[j] < o))) {
+        String[] names = new File("/tmp").list();
+        if (names == null) return new int[]{1, 2};
+        int[] order = new int[names.length];
+        long[] when = new long[names.length];
+        int n = 0;
+        for (int i = 0; i < names.length; i++) {
+            int num = artworkNumber(names[i]);
+            if (num < 1) continue;
+            StringBuffer path = new StringBuffer("/tmp/");
+            path.append(names[i]);
+            /* newest first; on the same time the higher number (written later) */
+            long w = new File(path.toString()).lastModified();
+            int j = n - 1;
+            while (j >= 0 && (when[j] < w || (when[j] == w && order[j] < num))) {
                 order[j + 1] = order[j];
                 when[j + 1] = when[j];
                 j--;
             }
-            order[j + 1] = o;
+            order[j + 1] = num;
             when[j + 1] = w;
+            n++;
         }
-        return order;
+        int[] out = new int[n];
+        System.arraycopy(order, 0, out, 0, n);
+        return out;
+    }
+
+    /** n of "gal_albumArt_<n>.png", or -1 for any other name. */
+    static int artworkNumber(String name) {
+        if (name == null || !name.startsWith("gal_albumArt_") || !name.endsWith(".png")) return -1;
+        String digits = name.substring(13, name.length() - 4);
+        if (digits.length() < 1 || digits.length() > 6) return -1;
+        int v = 0;
+        for (int i = 0; i < digits.length(); i++) {
+            char c = digits.charAt(i);
+            if (c < '0' || c > '9') return -1;
+            v = v * 10 + (c - '0');
+        }
+        return v;
     }
 
     private File findNewCompleteArtworkFile() {
