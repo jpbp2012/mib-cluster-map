@@ -53,6 +53,8 @@ public class CombiBAPListener {
     void setDistanceToNextManeuver(int d, boolean show, int bar) { calls.add("dist " + d + " " + show + " " + bar); }
     void setTurnToInfo(BapTurnToInfo[] t) { calls.add("street " + t[0].turnToInfo); }
     void updateBapManeuverState(int s) { calls.add("state " + s); }
+    int supportedSupplementaryMapViews = 1; public static int supp = 1;
+    public void setSupportedSupplementaryMapViews(int v) { supportedSupplementaryMapViews = v; supp = v; }
 }
 J
 cat > "$T/s/de/audi/tghu/navi/app/cluster/ClusterService.java" <<'J'
@@ -98,6 +100,7 @@ public class Run {
         check(c.size() == 5 && c.get(0).equals("rg true") && c.get(1).startsWith("arrow 13/192")
               && c.get(2).equals("dist 150 true 191") && c.get(3).equals("street Rua Augusta") && c.get(4).equals("state 3"),
               "a right turn in 150 m: route on, arrow, distance with bar, street, state distance (the arrow shows)");
+        check(CombiBAPListener.supp == 0, "no supplementary map offered: the cockpit's own arrow in the tile");
         c.clear(); t.step(now += 400);
         check(c.isEmpty(), "unchanged: nothing again");
         write(route(2, 2, 90, 400, "Rua Augusta"));
@@ -119,6 +122,7 @@ public class Run {
         check(c.isEmpty(), "route end waits for the grace");
         t.step(now += 1600);
         check(c.size() == 2 && c.get(0).equals("state 0") && c.get(1).equals("rg false"), "route end: state not active, route off");
+        check(CombiBAPListener.supp == 1, "route end: the unit's supplementary map views back");
         DSIResponseContainer.rg = true;
         write(route(5, 1, -90, 80, "Avenida"));
         c.clear(); t.step(now += 400);
@@ -128,7 +132,7 @@ public class Run {
         check(c.size() == 5 && c.get(0).equals("rg true") && c.get(1).startsWith("arrow 13/64") && c.get(4).equals("state 3"), "left turn once the car's route is gone");
         state.delete();
         c.clear(); t.step(now += 400);
-        check(c.size() == 2 && c.get(1).equals("rg false"), "file gone: route off at once");
+        check(c.size() == 2 && c.get(1).equals("rg false") && CombiBAPListener.supp == 1, "file gone: route off at once, map views back");
         File log = new File(a[0] + "/tmp/clustermap-a3turns.log");
         check(log.length() > 0, "log written");
         System.out.println("a3turns_logic_test: ok");

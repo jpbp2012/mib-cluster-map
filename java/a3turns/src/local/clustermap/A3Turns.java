@@ -47,6 +47,12 @@ public final class A3Turns implements Runnable {
     int lastDist = -2;
     int lastBar = -2;
     int lastState = -1;
+    /* The supplementary map views the unit offered the cockpit before our
+     * route (-1: not changed). Car test 31.12: the tile showed the car's own
+     * intersection-zoom map, not the cockpit's arrow; with none offered the
+     * cockpit draws its own arrow. CLUSTERMAP_TURN_TILE=map keeps the map. */
+    int savedSupp = -1;
+    Boolean tileMap;
 
     /* DSINavigation.BAPMANEUVERSTATE_*: the cockpit draws the turn's arrow
      * only while the state is not NOTACTIVE (car test 29.12: distance shown,
@@ -173,6 +179,7 @@ public final class A3Turns implements Runnable {
             return;
         }
 
+        arrowTile(bap);
         boolean icon = starting || mapped[0] != lastMain || mapped[1] != lastDir || !road.equals(lastRoad);
         if (starting || intField(bap, "rgStatus", 1) == 0) {
             invoke(bap, "setRgActive", new Class[] {Boolean.TYPE}, new Object[] {new Boolean(true)});
@@ -214,11 +221,33 @@ public final class A3Turns implements Runnable {
         Object cs = clusterService();
         Object bap = cs == null ? null : field(cs, "combiBAPListener");
         lastState = -1;
+        if (bap != null && savedSupp >= 0) {
+            invoke(bap, "setSupportedSupplementaryMapViews", new Class[] {Integer.TYPE}, new Object[] {new Integer(savedSupp)});
+            log(sb("tile: supplementary map views back to ").append(savedSupp).toString());
+        }
+        savedSupp = -1;
         if (bap != null && !nativeRoute(cs)) {
             invoke(bap, "updateBapManeuverState", new Class[] {Integer.TYPE}, new Object[] {new Integer(MS_NOTACTIVE)});
             invoke(bap, "setRgActive", new Class[] {Boolean.TYPE}, new Object[] {new Boolean(false)});
         }
         log(sb("route off: ").append(why).toString());
+    }
+
+    /** The cockpit's own arrow in the tile: no supplementary map offered. */
+    void arrowTile(Object bap) throws Exception {
+        if (tileMap == null) {
+            File c = new File(path("/mnt/app/eso/lib/gal_dualscreen/gal_dualscreen.conf"));
+            String t = c.exists() ? read(c, 65536) : "";
+            tileMap = new Boolean(t.indexOf("\nCLUSTERMAP_TURN_TILE=map") >= 0);
+            log(tileMap.booleanValue() ? "tile: the car's map (CLUSTERMAP_TURN_TILE=map)" : "tile: the cockpit's arrow");
+        }
+        if (tileMap.booleanValue()) return;
+        int supp = intField(bap, "supportedSupplementaryMapViews", -1);
+        if (supp > 0) {
+            if (savedSupp < 0) savedSupp = supp;
+            invoke(bap, "setSupportedSupplementaryMapViews", new Class[] {Integer.TYPE}, new Object[] {new Integer(0)});
+            log(sb("tile: supplementary map views ").append(supp).append(" -> 0 (the cockpit's arrow)").toString());
+        }
     }
 
     private static void sendManeuver(Object bap, int main, int dir, byte[] sideStreets) throws Exception {
