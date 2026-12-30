@@ -300,8 +300,9 @@ cover art, and either or both can be selected in the settings.
 </details>
 
 > **A3 8V P5153 (this fork):** `CLUSTERMAP_AU37X_COVER`, `CLUSTERMAP_VC_VIEW_SYNC`
-> and `CLUSTERMAP_TURNS` are on (`1`, `1`, `both`) unless the card sets them;
-> `0`, `0` and `phone` turn them off. Other cars as upstream.
+> and `CLUSTERMAP_TURNS` are on (`1`, `1`, `car`) unless the card sets them;
+> `0`, `0` and `phone` turn them off. Turns come from one source at a time:
+> `car` (the Audi tile) or `phone` (Google's only); `both` counts as `car`. Other cars as upstream.
 
 <details>
 <summary><a id="a3-visible-everywhere"></a>Audi A3 8V: the turn card and arrival time visible in every cockpit view (the default on P5153 with 1080p; not car-tested here yet)</summary>
@@ -323,35 +324,26 @@ file puts the earlier look back. Measured on A3 8V cars by Congo
 package, so tell us how they look:
 
 - **One set for every view, no View sync needed** (Android Auto, 1080p
-  stream): from Congo's A3 area for the small views, set on the car: the
-  Google logo ends at the right edge of the cockpit's street box below it,
-  about 20 px above it, and Google Maps centres its card, the car's arrow and
-  the arrival time between the dials:
+  stream): the small area chosen in Congo's VC area tool (`small_x 458`,
+  `small_y 74`, `small_w 365`, `small_h 258` of Android Auto's 1280x392):
+  Google Maps centres its card, the car's arrow, the arrival time and its
+  logo between the dials, above the street box:
 
   ```
-  GAL_SECONDARY_INSETS=87,75,507,507
+  GAL_SECONDARY_INSETS=86,70,515,514
   ```
 
 - **Per view**, with `CLUSTERMAP_VC_VIEW_SYNC=1` (above). On `P5153` with
   the centred box the installer adds this by itself when neither per-view
   line is set: the VIEW button still changes the cockpit's layout, and the
-  Large view gets a centred area as wide as the cockpit's bottom bar (x 333
-  to 1107), so the map and the car are in the middle, Google's logo sits
-  above that bar and the card is clear of the top bar's line; Classic and
-  Sport keep the small area:
+  Large view gets the wide area chosen in Congo's VC area tool
+  (`wide_side 192`, `wide_top 0`, `wide_bottom 67` of 1280x392): centred,
+  1008 wide, Google's logo above the bottom bar; Classic and Sport keep the
+  small area:
 
   ```
-  GAL_SECONDARY_LARGE_INSETS=90,72,333,333
-  GAL_SECONDARY_SPORT_INSETS=87,75,507,507
-  ```
-
-  Google Maps puts its turn card at the top of this area, in the middle (or
-  at the right when the area is very wide), and the car in its middle: the
-  card cannot go left on its own. For the card under the range display
-  instead, at the price of the map and car left of the middle:
-
-  ```
-  GAL_SECONDARY_LARGE_INSETS=90,72,250,600
+  GAL_SECONDARY_LARGE_INSETS=0,78,216,216
+  GAL_SECONDARY_SPORT_INSETS=86,70,515,514
   ```
 
   Or your own, for example the earlier box, where the Google logo and the
@@ -365,7 +357,7 @@ package, so tell us how they look:
   or the Large view between both gauges:
 
   ```
-  GAL_SECONDARY_INSETS=87,75,507,507
+  GAL_SECONDARY_INSETS=86,70,515,514
   GAL_SECONDARY_LARGE_INSETS=85,75,328,332
   GAL_SECONDARY_SPORT_INSETS=72,57,88,965
   ```
@@ -413,7 +405,7 @@ and it costs processor time. Use one or the other; both take precedence over
 
 - **1080p** needs the hardware decoder (`GAL_PLAYER_DECODER=hw`). `auto` is 1
   on the Audi A3/S3/RS3 8V `P5089` (with DPI 160 and insets `50,100,75,75`)
-  and `P5153` (insets `87,75,507,507`, [why](#a3-visible-everywhere)),
+  and `P5153` (insets `86,70,515,514`, [why](#a3-visible-everywhere)),
   and 0 elsewhere.
 - **720p on VW, Skoda and SEAT is always decoded in software**, even with
   `GAL_PLAYER_DECODER=hw` (see `GAL_PLAYER_HW_HD`). That is heavy work for the

@@ -1401,10 +1401,15 @@ fi
 # owner has not set them; an owner's own GAL_NAV_RGD_STATE or
 # CLUSTERMAP_CARPLAY_VIEW line wins.
 TURNS=`sed -n 's/^CLUSTERMAP_TURNS=\([a-z]*\)[ 	]*$/\1/p' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
-# A3 8V P5153 (this fork): on unless the owner set it (phone = off).
-if [ -z "$TURNS" ] && [ "$IS_P5153" -eq 1 ]; then
-    TURNS=both
-    echo "Turns: on by default on the A3 8V P5153 (CLUSTERMAP_TURNS=phone turns it off)."
+# A3 8V P5153 (this fork): one source of turns at a time, the Audi tile
+# (car, the default there) or Google's only (phone); both counts as car.
+if [ "$IS_P5153" -eq 1 ]; then
+    case "$TURNS" in
+        '') TURNS=car
+            echo "Turns: the Audi cockpit's own turn tile by default on the A3 8V P5153 (CLUSTERMAP_TURNS=phone: Google's only)." ;;
+        both) TURNS=car
+            echo "Turns: CLUSTERMAP_TURNS=both is car on the A3 8V P5153 (one source at a time: car or phone)." ;;
+    esac
 fi
 case "$TURNS" in
     ''|phone) TURNS= ;;
@@ -2644,7 +2649,7 @@ if [ -z "$VS_WHY" ]; then
             mount -ur /mnt/app 2>/dev/null || true
         fi
         echo "Virtual Cockpit view sync: on; steering-wheel VIEW button switches per-view insets automatically (after a reboot)."
-        # A3 8V P5153 (this fork) with the centred 1080p box (87,75,507,507, the
+        # A3 8V P5153 (this fork) with the centred 1080p box (86,70,515,514, the
         # auto value): the Large view gets the width up to the left gauge,
         # with the same bottom and right edge, so the VIEW button changes
         # Google Maps' layout while its logo (bottom right of the box) and
@@ -2652,7 +2657,7 @@ if [ -z "$VS_WHY" ]; then
         # middle box. Only where the owner set neither per-view line.
         VS_A3_BOX=0
         if [ "$IS_P5153" -eq 1 ] && [ "$FRAME_MODE" = 1080p ] &&
-           grep -q '^GAL_SECONDARY_INSETS=87,75,507,507[ 	]*$' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+           grep -q '^GAL_SECONDARY_INSETS=86,70,515,514[ 	]*$' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
             VS_A3_BOX=1
         fi
         if [ "$VS_A3_BOX" -eq 1 ] &&
@@ -2662,15 +2667,13 @@ if [ -z "$VS_WHY" ]; then
             if mount -uw /mnt/app 2>/dev/null; then VS_RO=1; fi
             # Sport too, as Classic: a view with no line of its own keeps
             # whatever the last view sent (src/gal_hook.c, not_configured).
-            # Large (car photos 29.12): centred, so the map and the car are in
-            # the middle; the edges at x 333 and 1107, where the cockpit's
-            # bottom bar ends (Congo's CarPlay wide area, 328+780, too);
-            # bottom 72 so the Google logo sits above that bar, top 90 so the
-            # card stays clear of the top bar's line. Sport and Classic: the
-            # small area above.
-            if { echo "GAL_SECONDARY_LARGE_INSETS=90,72,333,333"; echo "GAL_SECONDARY_SPORT_INSETS=87,75,507,507"; } \
+            # Large: the wide area the owner chose in Congo's VC area tool
+            # (30.12: wide_side 192, wide_top 0, wide_bottom 67 of Android
+            # Auto's 1280x392), in window pixels: 1008x377, centred, Google's
+            # logo above the bottom bar. Sport and Classic: the small area.
+            if { echo "GAL_SECONDARY_LARGE_INSETS=0,78,216,216"; echo "GAL_SECONDARY_SPORT_INSETS=86,70,515,514"; } \
                    >> "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
-                echo "Virtual Cockpit view sync: Large 90,72,333,333 (map centred, logo above the bottom bar), Classic and Sport 87,75,507,507 (between the dials)."
+                echo "Virtual Cockpit view sync: Large 0,78,216,216 (map centred, Google's logo above the bottom bar), Classic and Sport 86,70,515,514 (between the dials)."
             else
                 echo "WARNING: could not write GAL_SECONDARY_LARGE_INSETS; every view keeps the middle box." >&2
             fi
