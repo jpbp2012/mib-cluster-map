@@ -570,6 +570,10 @@ for f in /net/rcc/dev/shmem/version.txt /dev/shmem/version.txt; do
         break
     fi
 done
+# This fork's additions are for the Audi A3 8V on the P5153 firmware only:
+# every other train installs exactly as upstream does.
+IS_P5153=0
+case "$TRAIN" in *_AU37x_P5153) IS_P5153=1 ;; esac
 
 # The settings owners have tested, by make (profiles.conf): read here, before
 # the settings copy, which needs the make's "auto" values; used again below.
@@ -2476,6 +2480,34 @@ else
     esac
 fi
 
+# The A3 Java modules below fit one interface build (lsd.jxe of 60645336
+# bytes, checked on P5089). The A3 8V P5153 has that very build (and the same
+# gal as P5089), so it gets them too (car-tested there, 31.12); every other
+# train only with its profiles.conf word, as before. A different lsd.jxe is
+# still refused with its size shown.
+A3_LSD_SIZE=60645336
+a3_java_fits()
+{
+    [ "$IS_P5153" -eq 1 ] && return 0
+    train_has "$PROFILES" "$TRAIN" "$1"
+}
+
+# A3 8V P5153: a test build put ClusterMapA3Turns.jar (the phone's turns in
+# the cockpit's own turn tile) on some units; it did not work and is not in
+# this package, so it is taken out where that build left its marker.
+AT_MARKER=/mnt/app/eso/hmi/lsd/.aacluster_a3turns_added
+if [ -f "$AT_MARKER" ] && [ -r "$CARD_ROOT/lsd_jar.sh" ]; then
+    if sh "$CARD_ROOT/lsd_jar.sh" loaded ClusterMapA3Turns.jar; then
+        sh "$CARD_ROOT/lsd_jar.sh" remove ClusterMapA3Turns.jar ||
+            echo "WARNING: could not remove ClusterMapA3Turns.jar; lsd.sh is unchanged." >&2
+    fi
+    if ! sh "$CARD_ROOT/lsd_jar.sh" loaded ClusterMapA3Turns.jar && mount -uw /mnt/app 2>/dev/null; then
+        rm -f "$AT_MARKER"
+        mount -ur /mnt/app 2>/dev/null || true
+        echo "ClusterMapA3Turns.jar (an earlier test build's turn tile): removed."
+    fi
+fi
+
 # ---- Java interface: Android Auto cover art on the A3 8V cockpit (#195) ----
 # AAcoverart_hook.jar (kashavsehra, java/androidadio) contains the optional
 # cover-art bridge and providers. A3JavaBootstrap.jar is the single listener
@@ -2487,16 +2519,18 @@ fi
 # in /tmp/aacoverart.log.
 AC=`sed -n 's/^CLUSTERMAP_AU37X_COVER=\([a-z0-9]*\)[ 	]*$/\1/p' \
     "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+# A3 8V P5153 (this fork): on unless the owner set it (0 = off).
+if [ -z "$AC" ] && [ "$IS_P5153" -eq 1 ]; then AC=1; fi
 AC_JAR=AAcoverart_hook.jar
 AC_MARKER=/mnt/app/eso/hmi/lsd/.aacluster_aacover_added
 AC_WHY=
 AC_ACTIVE=0
 if [ "$AC" != 1 ]; then
     AC_WHY="off (CLUSTERMAP_AU37X_COVER=1 turns it on)"
-elif ! train_has "$PROFILES" "$TRAIN" aacover; then
+elif ! a3_java_fits aacover; then
     AC_WHY="not made for $TRAIN"
-elif [ "`file_size /ifs/lsd.jxe`" != 60645336 ]; then
-    AC_WHY="this unit's interface (lsd.jxe, `file_size /ifs/lsd.jxe` bytes) is not the 60645336-byte build it was made for"
+elif [ "`file_size /ifs/lsd.jxe`" != "$A3_LSD_SIZE" ]; then
+    AC_WHY="this unit's interface (lsd.jxe, `file_size /ifs/lsd.jxe` bytes) is not the $A3_LSD_SIZE-byte build it was made for"
 elif [ ! -r "$CARD_ROOT/carplay/$AC_JAR" ] || [ ! -r "$LSD_SH" ] || [ ! -r "$CARD_ROOT/lsd_jar.sh" ]; then
     AC_WHY="its files are not in this package"
 fi
@@ -2531,6 +2565,8 @@ fi
 # automatically. Completely independent of CLUSTERMAP_AU37X_COVER.
 VS=`sed -n 's/^CLUSTERMAP_VC_VIEW_SYNC=\([a-z0-9]*\)[ 	]*$/\1/p' \
     "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+# A3 8V P5153 (this fork): on unless the owner set it (0 = off).
+if [ -z "$VS" ] && [ "$IS_P5153" -eq 1 ]; then VS=1; fi
 VS_JAR=VCViewSwitch.jar
 # lsd.jxe sizes it was checked against: P5089 (Kash's A3, car-tested) and P5098
 # (Audi TT 8S, #99): every class and method it reaches is the same code on both
@@ -2545,7 +2581,7 @@ VS_WHY=
 VS_ACTIVE=0
 if [ "$VS" != 1 ]; then
     VS_WHY="off (CLUSTERMAP_VC_VIEW_SYNC=1 turns it on)"
-elif ! train_has "$PROFILES" "$TRAIN" vcviewsync; then
+elif ! a3_java_fits vcviewsync; then
     VS_WHY="not made for $TRAIN"
 elif ! vs_size_ok "`file_size /ifs/lsd.jxe`"; then
     VS_WHY="this unit's interface (lsd.jxe, `file_size /ifs/lsd.jxe` bytes) is not a build it was checked against"
@@ -2560,7 +2596,32 @@ if [ -z "$VS_WHY" ]; then
             mount -ur /mnt/app 2>/dev/null || true
         fi
         echo "Virtual Cockpit view sync: on; steering-wheel VIEW button switches per-view insets automatically (after a reboot)."
-        if ! grep -q '^GAL_SECONDARY_LARGE_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null &&
+        # A3 8V P5153 (this fork) with its 1080p auto box (86,70,515,514):
+        # the areas the owner set in Congo's VC area tool (Android Auto's
+        # 1280x392, in window pixels) and car-tested (31.12). Large: wide_side
+        # 192, wide_top 0, wide_bottom 67 -> 0,78,216,216, the map centred and
+        # Google's logo above the bottom bar; Classic and Sport the small
+        # area between the dials. Only where the owner set neither line.
+        VS_A3_BOX=0
+        if [ "$IS_P5153" -eq 1 ] && [ "$FRAME_MODE" = 1080p ] &&
+           grep -q '^GAL_SECONDARY_INSETS=86,70,515,514[ 	]*$' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+            VS_A3_BOX=1
+        fi
+        if [ "$VS_A3_BOX" -eq 1 ] &&
+           ! grep -q '^GAL_SECONDARY_LARGE_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null &&
+           ! grep -q '^GAL_SECONDARY_SPORT_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+            VS_RO=0
+            if mount -uw /mnt/app 2>/dev/null; then VS_RO=1; fi
+            # Sport too, as Classic: a view with no line of its own keeps
+            # whatever the last view sent (src/gal_hook.c, not_configured).
+            if { echo "GAL_SECONDARY_LARGE_INSETS=0,78,216,216"; echo "GAL_SECONDARY_SPORT_INSETS=86,70,515,514"; } \
+                   >> "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
+                echo "Virtual Cockpit view sync: Large 0,78,216,216 (map centred), Classic and Sport 86,70,515,514 (between the dials)."
+            else
+                echo "WARNING: could not write GAL_SECONDARY_LARGE_INSETS; every view keeps the middle box." >&2
+            fi
+            if [ "$VS_RO" -eq 1 ]; then mount -ur /mnt/app 2>/dev/null || true; fi
+        elif ! grep -q '^GAL_SECONDARY_LARGE_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null &&
            ! grep -q '^GAL_SECONDARY_SPORT_INSETS=' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
             echo "NOTE: CLUSTERMAP_VC_VIEW_SYNC=1 is on, but GAL_SECONDARY_LARGE_INSETS and"
             echo "      GAL_SECONDARY_SPORT_INSETS are still commented out in gal_dualscreen.conf."

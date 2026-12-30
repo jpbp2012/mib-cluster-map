@@ -319,7 +319,13 @@ and it costs processor time. Use one or the other; both take precedence over
 `CLUSTERMAP_FULL_FRAME`.
 
 - **1080p** needs the hardware decoder (`GAL_PLAYER_DECODER=hw`). `auto` is 1
-  on the Audi A3/S3/RS3 8V `P5089` (with DPI 160 and insets `50,100,75,75`),
+  on the Audi A3/S3/RS3 8V `P5089` (with DPI 160 and insets `50,100,75,75`)
+  and `P5153` (this fork: insets `86,70,515,514`, and with the View sync,
+  on by default there, `GAL_SECONDARY_LARGE_INSETS=0,78,216,216` and
+  `GAL_SECONDARY_SPORT_INSETS=86,70,515,514`: Google's card, the car, the
+  arrival time and its logo between the dials in Classic and Sport, the map
+  centred in Large; the areas the owner set in Congo's VC area tool,
+  car-tested),
   and 0 elsewhere.
 - **720p on VW, Skoda and SEAT is always decoded in software**, even with
   `GAL_PLAYER_DECODER=hw` (see `GAL_PLAYER_HW_HD`). That is heavy work for the
@@ -622,7 +628,7 @@ stayed there. `CLUSTERMAP_TURN_INFO` is the safer way to get arrows.
 <details>
 <summary><code>CLUSTERMAP_AU37X_COVER</code>: cover art on the Audi A3 8V (shipped: off)</summary>
 
-Audi A3 8V `P5089` only: `1` shows Android Auto's cover art, title, artist,
+Audi A3 8V `P5089`, and `P5153` (the same 60645336-byte `lsd.jxe`; on by default there in this fork, car-tested): `1` shows Android Auto's cover art, title, artist,
 album and playback time on the cockpit's media tab. By kashavsehra (#195),
 car-tested on his A3. Added only on the exact interface build it was made
 for. Track text is sent immediately; a complete cover image is attached as
@@ -633,7 +639,7 @@ soon as it is available, and later artwork updates are still accepted.
 <details>
 <summary><code>CLUSTERMAP_VC_VIEW_SYNC</code>: follow the Virtual Cockpit View button (shipped: off)</summary>
 
-Audi A3 8V `P5089`, and as a test the Audi TT 8S `P5098` (#99: every class
+Audi A3 8V `P5089`, `P5153` (the same interface build; on by default there in this fork, car-tested), and as a test the Audi TT 8S `P5098` (#99: every class
 and method the detector uses is the same code there; not car-tested on a TT
 yet): `1` enables the optional Java detector for Classic, Large and Sport view
 changes. It adds one option to `lsd.sh`'s Java line (a copy of the file is
