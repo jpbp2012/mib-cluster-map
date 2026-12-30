@@ -2599,7 +2599,7 @@ if [ -z "$VS_WHY" ]; then
         # A3 8V P5153 (this fork) with its 1080p auto box (86,70,515,514):
         # the areas the owner set in Congo's VC area tool (Android Auto's
         # 1280x392, in window pixels) and car-tested (31.12). Large: wide_side
-        # 192, wide_top 0, wide_bottom 67 -> 0,78,216,216, the map centred and
+        # 315, wide_top 0, wide_bottom 58 -> 0,67,354,354 (31.12), the map centred and
         # Google's logo above the bottom bar; Classic and Sport the small
         # area between the dials. Only where the owner set neither line.
         VS_A3_BOX=0
@@ -2614,9 +2614,9 @@ if [ -z "$VS_WHY" ]; then
             if mount -uw /mnt/app 2>/dev/null; then VS_RO=1; fi
             # Sport too, as Classic: a view with no line of its own keeps
             # whatever the last view sent (src/gal_hook.c, not_configured).
-            if { echo "GAL_SECONDARY_LARGE_INSETS=0,78,216,216"; echo "GAL_SECONDARY_SPORT_INSETS=86,70,515,514"; } \
+            if { echo "GAL_SECONDARY_LARGE_INSETS=0,67,354,354"; echo "GAL_SECONDARY_SPORT_INSETS=86,70,515,514"; } \
                    >> "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null; then
-                echo "Virtual Cockpit view sync: Large 0,78,216,216 (map centred), Classic and Sport 86,70,515,514 (between the dials)."
+                echo "Virtual Cockpit view sync: Large 0,67,354,354 (map centred), Classic and Sport 86,70,515,514 (between the dials)."
             else
                 echo "WARNING: could not write GAL_SECONDARY_LARGE_INSETS; every view keeps the middle box." >&2
             fi

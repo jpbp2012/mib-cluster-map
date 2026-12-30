@@ -321,7 +321,7 @@ and it costs processor time. Use one or the other; both take precedence over
 - **1080p** needs the hardware decoder (`GAL_PLAYER_DECODER=hw`). `auto` is 1
   on the Audi A3/S3/RS3 8V `P5089` (with DPI 160 and insets `50,100,75,75`)
   and `P5153` (this fork: insets `86,70,515,514`, and with the View sync,
-  on by default there, `GAL_SECONDARY_LARGE_INSETS=0,78,216,216` and
+  on by default there, `GAL_SECONDARY_LARGE_INSETS=0,67,354,354` and
   `GAL_SECONDARY_SPORT_INSETS=86,70,515,514`: Google's card, the car, the
   arrival time and its logo between the dials in Classic and Sport, the map
   centred in Large; the areas the owner set in Congo's VC area tool,
