@@ -315,6 +315,11 @@ if [ -r "$CARD_ROOT/lsd_jar.sh" ]; then
     # CLUSTERMAP_TURN_INFO), and so does the CarPlay map's steering-wheel
     # zoom (ClusterMapWheelZoom.jar, ClusterMapNavAsiaZoom.jar on K1006_2),
     # but only the ones the installer added.
+    # A3 8V P5153 (this fork): the cover jar's marker for any cover number.
+    if [ -f /mnt/app/eso/hmi/lsd/.aacover_any_index ] && mount -uw /mnt/app 2>/dev/null; then
+        rm -f /mnt/app/eso/hmi/lsd/.aacover_any_index
+        mount -ur /mnt/app 2>/dev/null || true
+    fi
     for EXTRA in music:VCAndroidAutoMusic.jar turns:VCAndroidAutoTurns.jar wheelzoom:ClusterMapWheelZoom.jar navasiazoom:ClusterMapNavAsiaZoom.jar vwwheelzoom:ClusterMapVWWheelZoom.jar gfxkeep:ClusterMapGfxKeep.jar speed:ClusterMapSpeed.jar touch:ClusterMapAaTouch.jar softkeys:ClusterMapSoftkeys.jar bapzoom:ClusterMapBapZoom.jar start:ClusterMapStart.jar aacover:AAcoverart_hook.jar vcviewsync:VCViewSwitch.jar a3turns:ClusterMapA3Turns.jar a3java:A3JavaBootstrap.jar; do
         EXTRA_MARKER=/mnt/app/eso/hmi/lsd/.aacluster_${EXTRA%%:*}_added
         EXTRA_JAR=${EXTRA#*:}

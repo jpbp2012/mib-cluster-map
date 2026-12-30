@@ -613,12 +613,51 @@ public class AATrackProvider {
         }
     }
 
+    /* Audi A3 8V P5153 (mib-cluster-map fork, the installer leaves this
+     * marker there only): gal numbers its cover files on from 1, and a car
+     * test (31.12) had the new cover in _3, which 1..2 never reads, so the
+     * cockpit kept the old one. With the marker: _1 to _8, the newest first.
+     * Without it, 1 then 2, as before. */
+    private static final String ANY_INDEX_MARKER = "/mnt/app/eso/hmi/lsd/.aacover_any_index";
+    private static final int ANY_INDEX_MAX = 8;
+    private static int anyIndex = -1;
+
+    private static int[] artworkOrder() {
+        if (anyIndex < 0) anyIndex = new File(ANY_INDEX_MARKER).exists() ? 1 : 0;
+        if (anyIndex == 0) return new int[]{1, 2};
+        int[] order = new int[ANY_INDEX_MAX];
+        long[] when = new long[ANY_INDEX_MAX];
+        for (int i = 0; i < ANY_INDEX_MAX; i++) {
+            order[i] = i + 1;
+            StringBuffer path = new StringBuffer("/tmp/gal_albumArt_");
+            path.append(i + 1).append(".png");
+            File f = new File(path.toString());
+            when[i] = f.exists() ? f.lastModified() : -1L;
+        }
+        /* newest first; on the same time the higher number (written later) */
+        for (int i = 1; i < ANY_INDEX_MAX; i++) {
+            int o = order[i];
+            long w = when[i];
+            int j = i - 1;
+            while (j >= 0 && (when[j] < w || (when[j] == w && order[j] < o))) {
+                order[j + 1] = order[j];
+                when[j + 1] = when[j];
+                j--;
+            }
+            order[j + 1] = o;
+            when[j + 1] = w;
+        }
+        return order;
+    }
+
     private File findNewCompleteArtworkFile() {
         byte[] trailer = new byte[]{
             (byte)0x49, (byte)0x45, (byte)0x4e, (byte)0x44,
             (byte)0xae, (byte)0x42, (byte)0x60, (byte)0x82
         };
-        for (int i = 1; i <= 2; i++) {
+        int[] order = artworkOrder();
+        for (int k = 0; k < order.length; k++) {
+            int i = order[k];
             StringBuffer path = new StringBuffer("/tmp/gal_albumArt_");
             path.append(i);
             path.append(".png");
