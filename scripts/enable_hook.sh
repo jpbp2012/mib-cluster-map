@@ -1083,6 +1083,14 @@ if grep -q '^GAL_VC_LAYOUTS=auto[ 	]*$' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf"
     if [ "${CAR_MAPVIEWS:-0}" = 1 ] &&
        grep -q "^GAL_VC_CONTEXT=$CAR_CONTEXT[ 	]*\$" "$PRELOAD_WRITE_DIR/gal_dualscreen.conf"; then
         VC_VIEWS="72:3:33/74:3:20,102,101,33"
+        # A3 8V P5153 (this fork): with the Audi turn tile on (CLUSTERMAP_TURNS
+        # not phone), the route layout 74 keeps the tile's windows (20 route
+        # guidance, 102/101 its backgrounds) above the phone's map instead of
+        # hiding them (car test 31.12: the tile stayed empty in Large).
+        VC_TURNS=`sed -n 's/^CLUSTERMAP_TURNS=\([a-z]*\)[ 	]*$/\1/p' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+        if [ "$IS_P5153" -eq 1 ] && [ "$VC_TURNS" != phone ]; then
+            VC_VIEWS="72:3:33/74:20,102,101,3:20,102,101,33"
+        fi
         if [ "$CAR_CONTEXT" != 72 ]; then VC_VIEWS="$CAR_CONTEXT:3:33/$VC_VIEWS"; fi
     fi
     if sed "s|^GAL_VC_LAYOUTS=auto[ 	]*\$|GAL_VC_LAYOUTS=$VC_VIEWS|" "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" \

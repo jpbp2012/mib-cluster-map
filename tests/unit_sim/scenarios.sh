@@ -300,6 +300,7 @@ if [ -f $AW ]; then
     # GAL_VC_LAYOUTS=auto: both map layouts on Audi 1440x455, off elsewhere
     case "`cat /net/rcc/dev/shmem/version.txt`" in
         *_AUG22_*) VL=72:3:33/74:3:20,102,101,33 ;;
+        *_AU37x_P5153) VL=70:3:33/72:3:33/74:20,102,101,3:20,102,101,33 ;;   # this fork: the Audi turn tile kept
         *_AU37x_*|*_AU276_*) VL=70:3:33/72:3:33/74:3:20,102,101,33 ;;
         *) VL=0 ;;
     esac
