@@ -104,6 +104,7 @@ public final class BapZoom implements CombiBAPServiceNaviListener, Runnable {
         } catch (Throwable t) {
             // the car's own zoom goes on
         }
+        MapToggle.step(steps);
         stock.setMapScale(steps);
     }
 

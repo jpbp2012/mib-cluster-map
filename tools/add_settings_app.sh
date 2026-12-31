@@ -17,6 +17,13 @@ for pair in vw:sd audi:sd_audi; do
     # its own menu screen and update files stay out: this card has one menu and one update
     cp "$src"/*.jar "$src/install.sh" "$src/uninstall.sh" "$src/status.sh" "$src/mset.sh" "$src/TRAINS" "$to/"
     cp -R "$src/apps" "$to/apps"
+    # This fork: the Audi A3 8V P5153 has the same interface (lsd.jxe, 60645336 bytes) as
+    # the car-tested P5089, so it takes the P5089 page. Not yet car-tested on a P5153.
+    if [ "$kind" = audi ] && grep -q '^MHI2_ER_AU37x_P5089 MibSettings-p5089.jar' "$to/TRAINS" &&
+       ! grep -q '^MHI2_ER_AU37x_P5153 ' "$to/TRAINS"; then
+        printf '%s\n' '# A3 8V P5153 (mib-cluster-map fork): same lsd.jxe as P5089. Not car-tested yet.' \
+            'MHI2_ER_AU37x_P5153 MibSettings-p5089.jar' >> "$to/TRAINS"
+    fi
     if [ -d "$src/icons" ]; then cp -R "$src/icons" "$to/icons"; fi
     for j in "$to"/*.jar; do
         n=$kind/$(basename "$j"); h=$(shasum -a 256 "$j" | cut -d' ' -f1)

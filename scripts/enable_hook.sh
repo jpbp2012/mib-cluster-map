@@ -2222,6 +2222,16 @@ if [ "$BAPZOOM_FITS" = 1 ] && [ -z "$WZ_NAME" ]; then
         WZ_TRY_NOTE="as one of the package's own features (see below)"
     fi
 fi
+# A3 8V P5153 (this fork): a quick turn of the steering-wheel roller (4 steps the
+# same way within 1.5 s) swaps the cockpit between the phone's map and the car's
+# own map, through /tmp/clustermap.off like green menu > ClusterMap > 6 / 7. It
+# rides in ClusterMapBapZoom.jar (MapToggle), which then comes without CarPlay.
+# On unless the owner set CLUSTERMAP_WHEEL_MAP_TOGGLE=0.
+WMT=`sed -n 's/^CLUSTERMAP_WHEEL_MAP_TOGGLE=\([0-9]*\)[ 	]*$/\1/p' \
+    "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+WMT_ON=0
+WMT_MARKER=/mnt/app/eso/hmi/lsd/.wheel_map_toggle
+if [ "$IS_P5153" -eq 1 ] && [ "$WMT" != 0 ] && [ "$BAPZOOM_FITS" = 1 ]; then WMT_ON=1; fi
 WZ_WHY=
 if [ "$WZ" = 0 ]; then
     WZ_WHY="turned off (CLUSTERMAP_CARPLAY_WHEEL_ZOOM=0)"
@@ -2336,8 +2346,9 @@ for OWN_F in $OWN_FEATURES; do
     OWN_KEYS=${OWN_KEYS%%:*}
     OWN_HIT=0
     if [ "$OWN_NAME" = bapzoom ]; then
-        if [ "$BAPZOOM" = 1 ]; then
-            OWN_ASKED="${OWN_ASKED:+$OWN_ASKED, }$OWN_KEYS"
+        if [ "$BAPZOOM" = 1 ] || [ "$WMT_ON" = 1 ]; then
+            if [ "$BAPZOOM" = 1 ]; then OWN_ASKED="${OWN_ASKED:+$OWN_ASKED, }$OWN_KEYS"; fi
+            if [ "$WMT_ON" = 1 ]; then OWN_ASKED="${OWN_ASKED:+$OWN_ASKED, }CLUSTERMAP_WHEEL_MAP_TOGGLE"; fi
             if [ "$OWN_CAN" = 1 ]; then OWN_ON="$OWN_ON $OWN_NAME"; fi
         fi
         continue
@@ -2385,13 +2396,28 @@ for OWN_F in start:-:ClusterMapStart.jar $OWN_FEATURES; do
         fi
     fi
 done
+# The roller's map swap (P5153): armed by a marker beside lsd.sh, gone otherwise.
+case " $OWN_ON " in
+    *" bapzoom "*) WMT_WANT=$WMT_ON ;;
+    *) WMT_WANT=0 ;;
+esac
+if [ "$WMT_WANT" = 1 ] && [ ! -f "$WMT_MARKER" ]; then
+    if mount -uw /mnt/app 2>/dev/null; then : > "$WMT_MARKER"; mount -ur /mnt/app 2>/dev/null || true; fi
+elif [ "$WMT_WANT" != 1 ] && [ -f "$WMT_MARKER" ]; then
+    if mount -uw /mnt/app 2>/dev/null; then rm -f "$WMT_MARKER"; mount -ur /mnt/app 2>/dev/null || true; fi
+fi
+if [ "$WMT_WANT" = 1 ]; then
+    echo "Steering-wheel roller: a quick turn (4 steps the same way within 1.5 s) swaps the phone's map and the car's own map on the cockpit. Not yet car-tested; CLUSTERMAP_WHEEL_MAP_TOGGLE=0 to switch it off."
+fi
 case " $OWN_ON " in
     *" bapzoom "*)
+      if [ "$BAPZOOM" = 1 ]; then
         if mount -uw /mnt/app 2>/dev/null; then
             if [ "$WZ" = reverse ]; then : > "$WHEELZOOM_REVERSE"; else rm -f "$WHEELZOOM_REVERSE"; fi
             mount -ur /mnt/app 2>/dev/null || true
         fi
-        echo "CarPlay map: steering-wheel zoom on ($WZ): the roller zooms the CarPlay map while it is on the cockpit. Not yet car-tested here, please tell us how it goes." ;;
+        echo "CarPlay map: steering-wheel zoom on ($WZ): the roller zooms the CarPlay map while it is on the cockpit. Not yet car-tested here, please tell us how it goes."
+      fi ;;
 esac
 if [ -n "$OWN_ADDED" ]; then
     echo "Own features: $OWN_ADDED added for $OWN_ASKED (checked against this unit's interface); they start after the reboot."

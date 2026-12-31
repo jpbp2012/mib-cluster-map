@@ -263,6 +263,9 @@ build_java() {
   ( LC_ALL=C "$ROOT/tests/bapzoom_logic_test.sh" "$ROOT/build/ClusterMapBapZoom.jar" ||
       { echo "REJECTED: tests/bapzoom_logic_test.sh failed"; exit 1; } ) > "$TL/bapzoom.log" 2>&1 &
   tpid+=($!); tname+=(bapzoom)
+  ( LC_ALL=C "$ROOT/tests/map_toggle_test.sh" "$ROOT/build/ClusterMapBapZoom.jar" ||
+      { echo "REJECTED: tests/map_toggle_test.sh failed"; exit 1; } ) > "$TL/maptoggle.log" 2>&1 &
+  tpid+=($!); tname+=(maptoggle)
   tfail=0
   for i in "${!tpid[@]}"; do
     if ! wait "${tpid[$i]}"; then
