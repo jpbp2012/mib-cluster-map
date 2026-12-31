@@ -616,9 +616,11 @@ public class AATrackProvider {
     /* Audi A3 8V P5153 (mib-cluster-map fork, the installer leaves this
      * marker there only): gal numbers its cover files on from 1, and a car
      * test (31.12) had the new cover in _3, which 1..2 never reads, so the
-     * cockpit kept the old one. With the marker: every
-     * /tmp/gal_albumArt_<n>.png there is, the newest first. Without it, 1
-     * then 2, as before. */
+     * cockpit kept the old one. With the marker: the newest of every
+     * /tmp/gal_albumArt_<n>.png there is, and only that one: while the new
+     * track's cover is not written yet, the newest is the one already sent,
+     * and an older file must not be taken for the new cover. Without the
+     * marker, 1 then 2, as before. */
     private static final String ANY_INDEX_MARKER = "/mnt/app/eso/hmi/lsd/.aacover_any_index";
     private static int anyIndex = -1;
 
@@ -647,9 +649,8 @@ public class AATrackProvider {
             when[j + 1] = w;
             n++;
         }
-        int[] out = new int[n];
-        System.arraycopy(order, 0, out, 0, n);
-        return out;
+        if (n == 0) return new int[0];
+        return new int[]{order[0]};
     }
 
     /** n of "gal_albumArt_<n>.png", or -1 for any other name. */
