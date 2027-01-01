@@ -23,5 +23,14 @@ for pair in vw:sd audi:sd_audi; do
         grep -qx "$h  $n" "$ROOT/thirdparty/mib-settings/PINS" || { echo "REJECTED: $n is not the pinned build ($h)"; exit 1; }
     done
 done
+# This fork: the Audi A3 8V P5153 gets a page of its own with two rows only (which map the
+# cockpit shows with Android Auto and with CarPlay), on the pinned P5089 build (same lsd.jxe).
+to=$D/settings/audi-p5153
+mkdir -p "$to/apps"
+cp "$D/settings/audi/MibSettings-p5089.jar" "$D/settings/audi/install.sh" "$D/settings/audi/uninstall.sh" \
+    "$D/settings/audi/status.sh" "$D/settings/audi/mset.sh" "$to/"
+cp "$ROOT/settings/p5153/TRAINS" "$to/TRAINS"
+cp "$ROOT/settings/p5153/mib-cluster-map.msd" "$ROOT/settings/p5153/mib-cluster-map.idx" "$to/apps/"
+if [ -d "$D/settings/audi/icons" ]; then cp -R "$D/settings/audi/icons" "$to/icons"; fi
 cp "$ROOT/LICENSE" "$D/settings/LICENSE"
 echo "Settings page added to the card (vw, audi)."

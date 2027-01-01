@@ -23,6 +23,7 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/classes" "$T/tools"
 OURS=('local/clustermap/BapZoom.class'
+      'local/clustermap/MapChoice.class'
       'local/clustermap/WheelZoom.class')
 
 ASM_JAR=${ASM_JAR:-}

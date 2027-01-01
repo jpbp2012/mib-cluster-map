@@ -40,6 +40,10 @@ public final class BapZoom implements CombiBAPServiceNaviListener, Runnable {
             return;
         }
         started = true;
+        try {
+            MapChoice.start();          // A3 8V P5153: the page's map choice
+        } catch (Throwable ignored) {
+        }
         Thread t = new Thread(new BapZoom(), "ClusterMapBapZoom");
         t.setDaemon(true);
         t.start();
@@ -100,7 +104,10 @@ public final class BapZoom implements CombiBAPServiceNaviListener, Runnable {
 
     public void setMapScale(int steps) {
         try {
-            WheelZoom.forward(steps);
+            // A3 8V P5153: the car's own map is on the cockpit, so the step is its alone
+            if (!MapChoice.carMapShown()) {
+                WheelZoom.forward(steps);
+            }
         } catch (Throwable t) {
             // the car's own zoom goes on
         }
