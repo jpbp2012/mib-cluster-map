@@ -23,7 +23,7 @@ public class Run {
         MapChoice.aaCar = d + "/aa"; MapChoice.cpCar = d + "/cp"; MapChoice.carplay = d + "/cppid";
         File off = new File(MapChoice.off);
         MapChoice.start();
-        check(!MapChoice.carMapShown(), "not armed: not started");
+        check(!MapChoice.armedHere(), "not armed");
         MapChoice.once();
         check(!off.exists(), "nothing chosen: phone's map");
         make(MapChoice.aaCar); MapChoice.once();

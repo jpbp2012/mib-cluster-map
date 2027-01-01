@@ -79,6 +79,11 @@ public final class MapChoice implements Runnable {
         return false;
     }
 
+    /* True where the installer armed this (A3 8V P5153). */
+    static boolean armedHere() {
+        return new File(armed).exists();
+    }
+
     /* True on P5153 while the off file hides the phone's map. */
     static boolean carMapShown() {
         return started && new File(off).exists();

@@ -278,7 +278,10 @@ rm -f /tmp/guard18.txt
 # 19. The settings page (mib-settings) replaces a class of the unit's own menu, so
 #     it goes on only when the owner picks it in the green menu: never from an
 #     install or update. Uninstall takes it off only where this menu put it on.
-grep -lE 'settings_app_on|opt_settings_on|settings/(vw|audi)' scripts/*.sh swdl/*.sh greenmenu/GEM/*.sh 2>/dev/null |
+#     This fork: the A3 8V P5153 owner asked for it on by default; only the lines marked
+#     A3P5153_PAGE in enable_hook.sh may do it.
+grep -nE 'settings_app_on|opt_settings_on|settings/(vw|audi)' scripts/*.sh swdl/*.sh greenmenu/GEM/*.sh 2>/dev/null |
+    grep -v 'A3P5153_PAGE' | cut -d: -f1 | sort -u |
     grep -v -e '^scripts/lib_settings_app\.sh$' -e '^greenmenu/GEM/opt_settings_on\.sh$' > /tmp/guard19.txt
 [ -s /tmp/guard19.txt ] && { cat /tmp/guard19.txt; bad "the settings page is installed by its green menu switch only (guard 19)"; }
 rm -f /tmp/guard19.txt

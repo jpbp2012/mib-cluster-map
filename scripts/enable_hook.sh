@@ -2174,6 +2174,10 @@ case "$WZ" in
     *) echo "CarPlay map: CLUSTERMAP_CARPLAY_WHEEL_ZOOM=$WZ not understood (auto, 1, reverse or 0); using auto"
        WZ=auto ;;
 esac
+# A3 8V P5153 (this fork): the roller zooms the CarPlay map by default (unset = 1).
+if [ "$IS_P5153" -eq 1 ] && [ -z "`sed -n 's/^CLUSTERMAP_CARPLAY_WHEEL_ZOOM=//p' "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null`" ]; then
+    WZ_ASKED=1
+fi
 WZ_ID=`sed -n 's/^CLUSTERMAP_CARPLAY_WHEEL_ZOOM_ID=\([0-9]*\)[ 	]*$/\1/p' \
     "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
 WZ_LSD=`file_size /ifs/lsd.jxe`
@@ -2408,6 +2412,22 @@ elif [ "$WMT_WANT" != 1 ] && [ -f "$WMT_MARKER" ]; then
 fi
 if [ "$WMT_WANT" = 1 ]; then
     echo "Map choice: the settings page's Android Auto and CarPlay rows choose the phone's or the car's map on the cockpit. Not yet car-tested; CLUSTERMAP_A3_MAP_CHOICE=0 to switch it off."
+fi
+# ... and the page itself, on by default there (from the card only: the unit's own copy
+# of the package has no page jar). A page from mib-settings' own card is left alone.
+# The owner asked for this on P5153 (guard 19's exception, marked A3P5153_PAGE).
+A3_PAGE_JAR="$CARD_ROOT/settings/audi-p5153/MibSettings-p5089.jar"  # A3P5153_PAGE
+A3_PAGE_LIB="$CARD_ROOT/scripts/lib_settings_app.sh"
+if [ "$WMT_WANT" = 1 ] && [ -r "$A3_PAGE_JAR" ] && [ -r "$A3_PAGE_LIB" ]; then
+    if [ ! -d /mnt/app/eso/hmi/lsd/mibsettings ] || [ -f /mnt/app/eso/hmi/lsd/mibsettings/BY_CLUSTERMAP ]; then
+        if ( PKG=$CARD_ROOT
+             . "$A3_PAGE_LIB"
+             settings_app_on ); then  # A3P5153_PAGE
+            :
+        else
+            echo "WARNING: the settings page could not be added; green menu > ClusterMapSupport > 7 tries again." >&2
+        fi
+    fi
 fi
 case " $OWN_ON " in
     *" bapzoom "*)

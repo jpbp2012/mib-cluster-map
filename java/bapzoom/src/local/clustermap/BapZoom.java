@@ -104,7 +104,7 @@ public final class BapZoom implements CombiBAPServiceNaviListener, Runnable {
 
     public void setMapScale(int steps) {
         try {
-            // A3 8V P5153: the car's own map is on the cockpit, so the step is its alone
+            // A3 8V P5153: while the car's own map is on the cockpit the step is its alone
             if (!MapChoice.carMapShown()) {
                 WheelZoom.forward(steps);
             }
