@@ -623,6 +623,7 @@ public class AATrackProvider {
      * marker, 1 then 2, as before. */
     private static final String ANY_INDEX_MARKER = "/mnt/app/eso/hmi/lsd/.aacover_any_index";
     private static int anyIndex = -1;
+    private static final int LONG_SAMPLING_TICKS = 300;   // 300 x 20 ms
 
     private static int[] artworkOrder() {
         if (anyIndex < 0) anyIndex = new File(ANY_INDEX_MARKER).exists() ? 1 : 0;
@@ -775,6 +776,10 @@ public class AATrackProvider {
                     synchronized (AATrackProvider.this) {
                         if (pendingStationTimer != stationTimer) return;
                         ticks++;
+                        // A3 8V P5153 (marker): gal writes a new song's cover up to seconds
+                        // later, so after the first 300 ms keep looking every 100 ms for 6 s.
+                        int limit = anyIndex == 1 ? LONG_SAMPLING_TICKS : 15;
+                        if (anyIndex == 1 && ticks > 15 && ticks < limit && ticks % 5 != 0) return;
                         try {
                             File artwork = findNewCompleteArtworkFile();
                             if (artwork != null) {
@@ -795,15 +800,16 @@ public class AATrackProvider {
                                 }
                                 debugLog("artwork sampling: complete PNG could not be staged; continuing");
                             }
-                            if (ticks >= 15) {
+                            if (ticks >= limit) {
                                 cancelPendingTimer();
-                                debugLog("artwork sampling: timed out after 300ms");
+                                debugLog(limit == 15 ? "artwork sampling: timed out after 300ms"
+                                        : "artwork sampling: timed out after 6s");
                             }
                         } catch (Throwable t) {
                             StringBuffer sb = new StringBuffer("artwork sampling failed: ");
                             sb.append(t);
                             debugLog(sb.toString());
-                            if (ticks >= 15) cancelPendingTimer();
+                            if (ticks >= limit) cancelPendingTimer();
                         }
                     }
                 }
