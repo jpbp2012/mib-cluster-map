@@ -37,6 +37,7 @@ limited()
 }
 cp /tmp/gal_dualscreen.log /tmp/stream-player.log /tmp/gal_kombi_ready /tmp/clustermap_final.txt /tmp/VCAndroidAuto.log /tmp/vcviewswitch.log /tmp/mib-settings-ui.log /tmp/mib-settings.log /tmp/hw_check.txt $OUT/ 2>/dev/null
 cp /tmp/clustermap-softkeys.log $OUT/ 2>/dev/null
+ls -la /mnt/app/eso/lib/gal_dualscreen/a3_car_map_aa /mnt/app/eso/lib/gal_dualscreen/a3_car_map_cp /mnt/app/eso/hmi/lsd/.a3_map_choice /tmp/clustermap.off /tmp/carplay_cluster.pid > $OUT/a3_map_choice.txt 2>&1
 sloginfo > $OUT/sloginfo.txt 2>&1
 # The Java start-up line carries the car's VIN and SIM IMSI
 # (-DmyAudi.VIN=..., -DmyAudi.IMSI=...): owners post this file publicly

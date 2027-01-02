@@ -50,6 +50,7 @@ public final class MapChoice implements Runnable {
     static String restoreCmd;
     static boolean playerOn;
     static boolean hiddenByUs;
+    private static String lastSeen = "";
 
     private MapChoice() {
     }
@@ -59,6 +60,7 @@ public final class MapChoice implements Runnable {
             return;
         }
         started = true;
+        say("map choice: watching, Android Auto car's map file ", new File(aaCar).exists() ? "present" : "absent");
         Thread t = new Thread(new MapChoice(), "ClusterMapMapChoice");
         t.setDaemon(true);
         t.start();
@@ -91,16 +93,23 @@ public final class MapChoice implements Runnable {
         }
         ours = false;
         boolean want = new File(aaCar).exists();
+        String seen = new StringBuffer(want ? "car" : "phone").append(", player ").append(playerOn ? "on" : "off")
+                .append(", window lines ").append(restoreCmd != null ? "known" : "not seen")
+                .append(", hidden ").append(hiddenByUs ? "yes" : "no").toString();
+        if (!seen.equals(lastSeen)) {
+            lastSeen = seen;
+            say("map choice: Android Auto wants ", seen);
+        }
         if (want && playerOn && !hiddenByUs && restoreCmd != null) {
             dmdt(restoreCmd);
             hiddenByUs = true;
-            WheelZoom.note("map choice: car's map on the cockpit for ", "Android Auto");
+            say("map choice: car's map on the cockpit for ", "Android Auto");
             return true;
         }
         if (!want && hiddenByUs && playerOn && showCmd != null) {
             dmdt(showCmd);
             hiddenByUs = false;
-            WheelZoom.note("map choice: phone's map on the cockpit for ", "Android Auto");
+            say("map choice: phone's map on the cockpit for ", "Android Auto");
             return true;
         }
         return changed;
@@ -113,13 +122,13 @@ public final class MapChoice implements Runnable {
         if (want && !is) {
             new FileOutputStream(f).close();
             ours = true;
-            WheelZoom.note("map choice: car's map on the cockpit for ", "CarPlay");
+            say("map choice: car's map on the cockpit for ", "CarPlay");
             return true;
         }
         if (!want && is && ours) {
             f.delete();
             ours = false;
-            WheelZoom.note("map choice: phone's map on the cockpit for ", "CarPlay");
+            say("map choice: phone's map on the cockpit for ", "CarPlay");
             return true;
         }
         if (!is) {
@@ -174,6 +183,9 @@ public final class MapChoice implements Runnable {
             if (show != null && restore != null && safe(show) && safe(restore)) {
                 showCmd = show;
                 restoreCmd = restore;
+                say("map choice: player's window lines read", "");
+            } else {
+                say("map choice: player's window lines not taken: ", s);
             }
             return;
         }
@@ -224,7 +236,8 @@ public final class MapChoice implements Runnable {
         Process p = Runtime.getRuntime().exec(new String[] {"/bin/sh", "-c", full}, ENV);
         drain(p.getInputStream());
         drain(p.getErrorStream());
-        p.waitFor();
+        int code = p.waitFor();
+        say("map choice: dmdt exit ", String.valueOf(code));
         try {
             p.getOutputStream().close();
         } catch (Throwable ignored) {
@@ -237,6 +250,16 @@ public final class MapChoice implements Runnable {
             while (in.read(b) > 0) {
             }
             in.close();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void say(String what, String detail) {
+        if (ranForTest != null) {
+            return;
+        }
+        try {
+            WheelZoom.note(what, detail);
         } catch (Throwable ignored) {
         }
     }
@@ -259,5 +282,6 @@ public final class MapChoice implements Runnable {
         restoreCmd = null;
         playerOn = false;
         hiddenByUs = false;
+        lastSeen = "";
     }
 }
