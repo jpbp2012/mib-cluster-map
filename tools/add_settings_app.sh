@@ -24,10 +24,14 @@ for pair in vw:sd audi:sd_audi; do
     done
 done
 # This fork: the Audi A3 8V P5153 gets a page of its own with two rows only (which map the
-# cockpit shows with Android Auto and with CarPlay), on the pinned P5089 build (same lsd.jxe).
+# cockpit shows with Android Auto and with CarPlay). Its jar is built for P5153 from
+# mib2h-settings with settings/p5153/mib2h-settings-p5153.patch, pinned below.
 to=$D/settings/audi-p5153
 mkdir -p "$to/apps"
-cp "$D/settings/audi/MibSettings-p5089.jar" "$D/settings/audi/install.sh" "$D/settings/audi/uninstall.sh" \
+P5153_JAR=$ROOT/settings/p5153/MibSettings-p5153.jar
+P5153_SHA=d6920119f6f8a6672c9c457f68927a1b757350804f20059b5fe3be4fd6271832
+[ "$(shasum -a 256 "$P5153_JAR" | cut -d' ' -f1)" = "$P5153_SHA" ] || { echo "REJECTED: $P5153_JAR is not the pinned build"; exit 1; }
+cp "$P5153_JAR" "$D/settings/audi/install.sh" "$D/settings/audi/uninstall.sh" \
     "$D/settings/audi/status.sh" "$D/settings/audi/mset.sh" "$to/"
 cp "$ROOT/settings/p5153/TRAINS" "$to/TRAINS"
 cp "$ROOT/settings/p5153/mib-cluster-map.msd" "$ROOT/settings/p5153/mib-cluster-map.idx" "$to/apps/"

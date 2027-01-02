@@ -1,7 +1,7 @@
 app mib-cluster-map
 store kv /mnt/app/eso/lib/gal_dualscreen/gal_dualscreen.conf
 remount /mnt/app
-F A3_AA_MAP /tmp/clustermap.car.aa
+F A3_AA_MAP /mnt/app/eso/lib/gal_dualscreen/a3_car_map_aa
 C A3_AA_MAP live absent present
-F A3_CP_MAP /tmp/clustermap.car.cp
+F A3_CP_MAP /mnt/app/eso/lib/gal_dualscreen/a3_car_map_cp
 C A3_CP_MAP live absent present

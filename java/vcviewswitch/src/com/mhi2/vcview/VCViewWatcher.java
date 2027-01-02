@@ -73,6 +73,70 @@ public class VCViewWatcher {
                 pollView();
             }
         }, 35L, 35L);
+        // A3 8V P5153 (this fork): the view again for every new phone connection.
+        if (new File(RESEND_MARKER).exists()) {
+            timer.scheduleAtFixedRate(new TimerTask() {
+                public void run() {
+                    resendOnNewSession();
+                }
+            }, 1000L, 1000L);
+        }
+    }
+
+    /*
+     * The hook takes /tmp/gal_view once and gal starts anew for every phone
+     * connection with the default (classic) view, while writeGalView only writes a
+     * change: after a reconnect the cockpit kept the small layout in Large. A new
+     * gal writes "event=init build=" to its log; then the view is written again.
+     */
+    private static final String RESEND_MARKER = "/mnt/app/eso/hmi/lsd/.a3_map_choice";
+    static String galLog = "/tmp/gal_dualscreen.log";
+    private static long galLogSeen = -1L;
+
+    static void resendOnNewSession() {
+        try {
+            File log = new File(galLog);
+            long len = log.length();
+            if (galLogSeen < 0L || len < galLogSeen) {
+                galLogSeen = len;       // first look, or a new log: only what comes after
+                return;
+            }
+            if (len == galLogSeen) return;
+            long from = galLogSeen;
+            galLogSeen = len;
+            if (!newSessionIn(log, from, len)) return;
+            String view;
+            synchronized (VCViewWatcher.class) {
+                view = lastView;
+            }
+            if (view.length() == 0) return;
+            synchronized (VCViewWatcher.class) {
+                lastView = "";
+            }
+            writeGalView(view);
+            StringBuffer message = new StringBuffer("resendOnNewSession: view=");
+            message.append(view);
+            debugLog(message.toString());
+        } catch (Throwable t) {
+            // the next change of view writes it anyway
+        }
+    }
+
+    static boolean newSessionIn(File log, long from, long to) throws java.io.IOException {
+        long n = to - from;
+        if (n > 65536L) {
+            from = to - 65536L;
+            n = 65536L;
+        }
+        byte[] b = new byte[(int) n];
+        java.io.RandomAccessFile raf = new java.io.RandomAccessFile(log, "r");
+        try {
+            raf.seek(from);
+            raf.readFully(b);
+        } finally {
+            raf.close();
+        }
+        return new String(b, "US-ASCII").indexOf("event=init build=") >= 0;
     }
 
     public static void onFct54(Object listener, boolean largeMapView) {

@@ -266,6 +266,9 @@ build_java() {
   ( LC_ALL=C "$ROOT/tests/map_choice_test.sh" "$ROOT/build/ClusterMapBapZoom.jar" ||
       { echo "REJECTED: tests/map_choice_test.sh failed"; exit 1; } ) > "$TL/mapchoice.log" 2>&1 &
   tpid+=($!); tname+=(mapchoice)
+  ( LC_ALL=C "$ROOT/tests/vcview_resend_test.sh" "$ROOT/build/VCViewSwitch.jar" ||
+      { echo "REJECTED: tests/vcview_resend_test.sh failed"; exit 1; } ) > "$TL/vcviewresend.log" 2>&1 &
+  tpid+=($!); tname+=(vcviewresend)
   tfail=0
   for i in "${!tpid[@]}"; do
     if ! wait "${tpid[$i]}"; then

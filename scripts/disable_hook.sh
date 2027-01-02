@@ -316,10 +316,11 @@ if [ -r "$CARD_ROOT/lsd_jar.sh" ]; then
     # zoom (ClusterMapWheelZoom.jar, ClusterMapNavAsiaZoom.jar on K1006_2),
     # but only the ones the installer added.
     # A3 8V P5153 (this fork): the cover jar's marker for any cover number.
-    # And the settings page's map choice marker.
-    for A3_MARK in .aacover_any_index .a3_map_choice; do
-        if [ -f /mnt/app/eso/hmi/lsd/$A3_MARK ] && mount -uw /mnt/app 2>/dev/null; then
-            rm -f /mnt/app/eso/hmi/lsd/$A3_MARK
+    # And the settings page's map choice marker and the two choices it saved.
+    for A3_MARK in /mnt/app/eso/hmi/lsd/.aacover_any_index /mnt/app/eso/hmi/lsd/.a3_map_choice \
+                   /mnt/app/eso/lib/gal_dualscreen/a3_car_map_aa /mnt/app/eso/lib/gal_dualscreen/a3_car_map_cp; do
+        if [ -f "$A3_MARK" ] && mount -uw /mnt/app 2>/dev/null; then
+            rm -f "$A3_MARK"
             mount -ur /mnt/app 2>/dev/null || true
         fi
     done

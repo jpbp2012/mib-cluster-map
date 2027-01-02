@@ -1,0 +1,109 @@
+diff --git a/system/audi/CARS b/system/audi/CARS
+index d561805..de92d8b 100644
+--- a/system/audi/CARS
++++ b/system/audi/CARS
+@@ -18,3 +18,4 @@ m3331 MHI2_ER_AU62x_K3331 evohighmmikombi EvoHighMMIKombi b49a53a556a0e72ef52e8c
+ m1074 MHI2_ER_AU43x_K1074 evohighmmikombi EvoHighMMIKombi b49a53a556a0e72ef52e8c183a9c3643bce2437afd282d13cd1f213418e2f678 9284ad56a4a9410e5f0b712e8aecf9e4bdafd5e342a7cb639dd7989a0a002012 14825a726d1e48f9cea5fc2d1ddb0fb41bd49e9c650c568c4e6b251db0232e2a 94aa7ad93b53ffb4c04f870578d5e8899900fb01eba25eccb92f0f8f55d72e2b e1410d46d7f514c779e5d6163e32f2acb66f39ce468530e08c23ca25da2777e1 db638690f4e5e2989948d55987f92dc479e80343c22a9fd4c8014c660660390e 4f7bf2d7b692efd81d3f4123df988bc4fdddf5fcfbc696ec50de6247155da461
+ m1075 MHI2_US_AU43x_K1075 evohighmmikombi EvoHighMMIKombi b49a53a556a0e72ef52e8c183a9c3643bce2437afd282d13cd1f213418e2f678 9284ad56a4a9410e5f0b712e8aecf9e4bdafd5e342a7cb639dd7989a0a002012 234f8caaf846bad1bf47b728f2a1deda2d63aa8ac9c412ac43f016b6e946fb22 94aa7ad93b53ffb4c04f870578d5e8899900fb01eba25eccb92f0f8f55d72e2b e1410d46d7f514c779e5d6163e32f2acb66f39ce468530e08c23ca25da2777e1 db638690f4e5e2989948d55987f92dc479e80343c22a9fd4c8014c660660390e 4f7bf2d7b692efd81d3f4123df988bc4fdddf5fcfbc696ec50de6247155da461
+ m2569 MHI2_US_AU62x_K2569 evohighmmikombi EvoHighMMIKombi b49a53a556a0e72ef52e8c183a9c3643bce2437afd282d13cd1f213418e2f678 59ece4bac085f3aba11910f25e3739734af84e6a8144d8fc4287d3ed92f860b0 19388480228143e669e43acacefe6b6d7e3e5a9d562b4fd64d9394cc6c5084d9 94aa7ad93b53ffb4c04f870578d5e8899900fb01eba25eccb92f0f8f55d72e2b 7a67bc4347e7f68b0bcb08cde5a08a1194fd3fecf3cb1bb1d29311667c080459 44770427023e5d45cfd4179afbec0078ed612e5e636f3f3f96ad7710e1fe336c 232f9bc9c3feaaac46b38acc02bd2da904feb631bb65cd30b031db525ca2f04a
++p5153 MHI2_ER_AU37x_P5153 evohighscale EvoHighScale eb9e3a61c2303d1683e511499aa780d196e38e625abc94b7724d588ff6190c37 5d3b03711b83c5a80cee38f44b8073d249ae66c794903699ba9e4f54bea19735 e1da3313bfd997691c3ee5a3ba26665c266dff475158d126a6ff98348678f092 aa091aec9112e0e0e9b345c14b96c22cbb7e37fb851525c2c0b9c77c198fb85a 0871ea8bdfc3b962043af21693b86c3b9275b02e0ae0d4652a34f2bca39e2fe2 a32e3db31cadee924f957a7931d2e249c260b92c9a338329fca5e44cb783729d 63fa6f0f85b4253618fb4c081ada813bd07d40f004dcf9b1ae4633a06928d5f3
+diff --git a/system/audi/test/org/mibsettings/audi/TestAudi.java b/system/audi/test/org/mibsettings/audi/TestAudi.java
+index 65b320d..9919b07 100644
+--- a/system/audi/test/org/mibsettings/audi/TestAudi.java
++++ b/system/audi/test/org/mibsettings/audi/TestAudi.java
+@@ -180,11 +180,11 @@ public final class TestAudi {
+         SettingsPage p = pageOf(f);
+         check(p != null, "page attached: " + new String(Files.readAllBytes(Paths.get(UiLog.path))));
+         check(p.factoryRows().size() == 9, "nine factory rows");
+-        check(p.row(-1).isVisible() && visibleRows(p) == 0 && text(p, SettingsPage.ROWS).equals("Add-on settings"),
++        check(p.row(-1).isVisible() && visibleRows(p) == 0 && text(p, SettingsPage.ROWS).equals("Cluster Options"),
+                 "closed: only the entry is added");
+-        check(f.getText(Texts.FIRST + SettingsPage.ROWS).equals("Add-on settings"), "the factory hands out our text");
+-        check(f.getText(Texts.FIRST + SettingsPage.ROWS, 0).equals("Add-on settings")
+-                && f.getText(Texts.FIRST + SettingsPage.ROWS, 1).equals("Add-on settings"), "in both view sizes");
++        check(f.getText(Texts.FIRST + SettingsPage.ROWS).equals("Cluster Options"), "the factory hands out our text");
++        check(f.getText(Texts.FIRST + SettingsPage.ROWS, 0).equals("Cluster Options")
++                && f.getText(Texts.FIRST + SettingsPage.ROWS, 1).equals("Cluster Options"), "in both view sizes");
+ 
+         // closed: Back and other keys on the entry are the car's
+         check(!key(p.row(-1), 15).isConsumed() && !p.isOpen(), "closed: Back is the car's");
+@@ -193,13 +193,13 @@ public final class TestAudi {
+         check(count(before) == 8, "one factory row hidden by the car");
+ 
+         check(key(p.row(-1), 17).isConsumed() && p.isOpen(), "press opens");
+-        check(count(factoryState(p)) == 0 && !p.row(-1).isVisible() && visibleRows(p) == 1
+-                && text(p, 0).equals("Demo: 2 settings"), "app list: " + text(p, 0));
++        // mib-cluster-map A3 8V P5153 build: one app opens straight into its rows
++        check(count(factoryState(p)) == 0 && !p.row(-1).isVisible() && visibleRows(p) == 2,
++                "one app: its rows at once: " + text(p, 0));
+         // the car switches a row on while the page is up
+         ((MenuItemController) p.factoryRows().elementAt(4)).setVisible(true);
+         p.factoryRowsChanged();
+         check(count(factoryState(p)) == 0, "a row the car shows meanwhile stays hidden");
+-        key(p.row(0), 17);
+         check(visibleRows(p) == 2, "the app's settings");
+         int a = find(p, "Switch A");
+         String was = text(p, a);
+@@ -235,9 +235,7 @@ public final class TestAudi {
+         check(new String(Files.readAllBytes(store)).contains("A=0"), "a double press does not choose anything");
+         key(p.row(0), 15);
+ 
+-        key(p.row(0), 15);
+-        check(p.isOpen() && text(p, 0).equals("Demo: 2 settings"), "Back to the app list");
+-        check(key(p.row(0), 15).isConsumed() && !p.isOpen(), "Back closes");
++        check(key(p.row(0), 15).isConsumed() && !p.isOpen(), "Back from the one app's rows closes");
+         check(visibleRows(p) == 0 && p.row(-1).isVisible(), "our rows are gone, the entry is there");
+         check(count(factoryState(p)) == 9, "factory rows back, with the one the car switched on");
+         up = new KeyEvent(null, KeyEvent.KEY_RELEASED, 15, 0);
+diff --git a/system/audi/test/org/mibsettings/audi/TestMainMenu.java b/system/audi/test/org/mibsettings/audi/TestMainMenu.java
+index 485cb41..f6a5786 100644
+--- a/system/audi/test/org/mibsettings/audi/TestMainMenu.java
++++ b/system/audi/test/org/mibsettings/audi/TestMainMenu.java
+@@ -104,9 +104,9 @@ public final class TestMainMenu {
+         check(settings != null && ours.getEvent() == 1534 && ours.getWidgetID() == -1
+                 && lockable(ours).equals(lockable(settings)) && ours.getType() == settings.getType()
+                 && Arrays.equals(ours.getColorIndices(), settings.getColorIndices()) && ours.isVisible(), "like Settings");
+-        check(f.getText(ours.getLabelId(), 0).equals("Add-on settings")
+-                && f.getText(ours.getLabelId(), 1).equals("Add-on settings"), "its text");
+-        check(f.getText(settings.getLabelId()) != null && !f.getText(settings.getLabelId()).equals("Add-on settings"),
++        check(f.getText(ours.getLabelId(), 0).equals("Cluster Options")
++                && f.getText(ours.getLabelId(), 1).equals("Cluster Options"), "its text");
++        check(f.getText(settings.getLabelId()) != null && !f.getText(settings.getLabelId()).equals("Cluster Options"),
+                 "the others keep theirs");
+ 
+         // the picture, with the table of every screen layout in this firmware
+diff --git a/system/vw/src/org/mibsettings/vw/Pages.java b/system/vw/src/org/mibsettings/vw/Pages.java
+index 33ab817..0de72d7 100644
+--- a/system/vw/src/org/mibsettings/vw/Pages.java
++++ b/system/vw/src/org/mibsettings/vw/Pages.java
+@@ -12,7 +12,7 @@ import java.util.Vector;
+  */
+ final class Pages {
+     static final int ROWS = 24;  // one scrolling list; only a level with more gets "More" as row 24
+-    static final String TITLE = "Add-on settings";
++    static final String TITLE = "Cluster Options";  // mib-cluster-map A3 8V P5153 build
+     static final String ADVANCED = "Advanced";
+ 
+     private final File appsDir;
+@@ -37,6 +37,11 @@ final class Pages {
+         path = "";
+         advanced = false;
+         part = 0;
++        // mib-cluster-map A3 8V P5153 build: one app, no app list: straight to its rows
++        if (apps.length == 1) {
++            app = 0;
++            group = apps[0].groups.size() > 1 ? -1 : 0;
++        }
+         build();
+     }
+ 
+@@ -91,6 +96,9 @@ final class Pages {
+         } else if (path.length() > 0) {
+             path = path.substring(0, path.lastIndexOf(Msd.SUB, path.length() - 2) + 1);
+         } else {
++            if (apps.length == 1) {
++                return false;           // mib-cluster-map A3 8V P5153 build: its first level is the top
++            }
+             app = -1;
+             group = -1;
+         }

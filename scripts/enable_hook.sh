@@ -2416,7 +2416,7 @@ fi
 # ... and the page itself, on by default there (from the card only: the unit's own copy
 # of the package has no page jar). A page from mib-settings' own card is left alone.
 # The owner asked for this on P5153 (guard 19's exception, marked A3P5153_PAGE).
-A3_PAGE_JAR="$CARD_ROOT/settings/audi-p5153/MibSettings-p5089.jar"  # A3P5153_PAGE
+A3_PAGE_JAR="$CARD_ROOT/settings/audi-p5153/MibSettings-p5153.jar"  # A3P5153_PAGE
 A3_PAGE_LIB="$CARD_ROOT/scripts/lib_settings_app.sh"
 if [ "$WMT_WANT" = 1 ] && [ -r "$A3_PAGE_JAR" ] && [ -r "$A3_PAGE_LIB" ]; then
     if [ ! -d /mnt/app/eso/hmi/lsd/mibsettings ] || [ -f /mnt/app/eso/hmi/lsd/mibsettings/BY_CLUSTERMAP ]; then
