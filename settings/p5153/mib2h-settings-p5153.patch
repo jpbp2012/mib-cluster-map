@@ -7,8 +7,54 @@ index d561805..de92d8b 100644
  m1075 MHI2_US_AU43x_K1075 evohighmmikombi EvoHighMMIKombi b49a53a556a0e72ef52e8c183a9c3643bce2437afd282d13cd1f213418e2f678 9284ad56a4a9410e5f0b712e8aecf9e4bdafd5e342a7cb639dd7989a0a002012 234f8caaf846bad1bf47b728f2a1deda2d63aa8ac9c412ac43f016b6e946fb22 94aa7ad93b53ffb4c04f870578d5e8899900fb01eba25eccb92f0f8f55d72e2b e1410d46d7f514c779e5d6163e32f2acb66f39ce468530e08c23ca25da2777e1 db638690f4e5e2989948d55987f92dc479e80343c22a9fd4c8014c660660390e 4f7bf2d7b692efd81d3f4123df988bc4fdddf5fcfbc696ec50de6247155da461
  m2569 MHI2_US_AU62x_K2569 evohighmmikombi EvoHighMMIKombi b49a53a556a0e72ef52e8c183a9c3643bce2437afd282d13cd1f213418e2f678 59ece4bac085f3aba11910f25e3739734af84e6a8144d8fc4287d3ed92f860b0 19388480228143e669e43acacefe6b6d7e3e5a9d562b4fd64d9394cc6c5084d9 94aa7ad93b53ffb4c04f870578d5e8899900fb01eba25eccb92f0f8f55d72e2b 7a67bc4347e7f68b0bcb08cde5a08a1194fd3fecf3cb1bb1d29311667c080459 44770427023e5d45cfd4179afbec0078ed612e5e636f3f3f96ad7710e1fe336c 232f9bc9c3feaaac46b38acc02bd2da904feb631bb65cd30b031db525ca2f04a
 +p5153 MHI2_ER_AU37x_P5153 evohighscale EvoHighScale eb9e3a61c2303d1683e511499aa780d196e38e625abc94b7724d588ff6190c37 5d3b03711b83c5a80cee38f44b8073d249ae66c794903699ba9e4f54bea19735 e1da3313bfd997691c3ee5a3ba26665c266dff475158d126a6ff98348678f092 aa091aec9112e0e0e9b345c14b96c22cbb7e37fb851525c2c0b9c77c198fb85a 0871ea8bdfc3b962043af21693b86c3b9275b02e0ae0d4652a34f2bca39e2fe2 a32e3db31cadee924f957a7931d2e249c260b92c9a338329fca5e44cb783729d 63fa6f0f85b4253618fb4c081ada813bd07d40f004dcf9b1ae4633a06928d5f3
+diff --git a/system/audi/src/org/mibsettings/audi/Row.java b/system/audi/src/org/mibsettings/audi/Row.java
+index b35d7d9..6dd5af2 100644
+--- a/system/audi/src/org/mibsettings/audi/Row.java
++++ b/system/audi/src/org/mibsettings/audi/Row.java
+@@ -30,6 +30,12 @@ final class Row extends MenuItemController {
+         page.connected(this);
+     }
+ 
++    /** The screen this row is on is going away (Back, a menu key, another source). */
++    public void disconnecting() {
++        super.disconnecting();
++        page.leaving();
++    }
++
+     void text(String text) {
+         Texts.set(index, text);
+         // the label exists once the row was on screen; before that it reads the text when it is made
+diff --git a/system/audi/src/org/mibsettings/audi/SettingsPage.java b/system/audi/src/org/mibsettings/audi/SettingsPage.java
+index 59cad4e..d5ec988 100644
+--- a/system/audi/src/org/mibsettings/audi/SettingsPage.java
++++ b/system/audi/src/org/mibsettings/audi/SettingsPage.java
+@@ -281,6 +281,24 @@ final class SettingsPage {
+         }
+     }
+ 
++    /**
++     * mib-cluster-map A3 8V P5153 build: the screen left while the page was open (a menu key, not Back): close it,
++     * so the next visit shows the car's list with the entry again, not our rows in its place.
++     */
++    void leaving() {
++        if (!open || failed) {
++            return;
++        }
++        final int when = generation;
++        Hmi.later(new Runnable() {
++            public void run() {
++                if (open && when == generation) {
++                    close();
++                }
++            }
++        });
++    }
++
+     boolean onScreen() {
+         return menu.isConnected() || onScreenForTest;
+     }
 diff --git a/system/audi/test/org/mibsettings/audi/TestAudi.java b/system/audi/test/org/mibsettings/audi/TestAudi.java
-index 65b320d..9919b07 100644
+index 65b320d..874810a 100644
 --- a/system/audi/test/org/mibsettings/audi/TestAudi.java
 +++ b/system/audi/test/org/mibsettings/audi/TestAudi.java
 @@ -180,11 +180,11 @@ public final class TestAudi {
@@ -44,13 +90,23 @@ index 65b320d..9919b07 100644
          check(visibleRows(p) == 2, "the app's settings");
          int a = find(p, "Switch A");
          String was = text(p, a);
-@@ -235,9 +235,7 @@ public final class TestAudi {
+@@ -235,9 +235,17 @@ public final class TestAudi {
          check(new String(Files.readAllBytes(store)).contains("A=0"), "a double press does not choose anything");
          key(p.row(0), 15);
  
 -        key(p.row(0), 15);
 -        check(p.isOpen() && text(p, 0).equals("Demo: 2 settings"), "Back to the app list");
 -        check(key(p.row(0), 15).isConsumed() && !p.isOpen(), "Back closes");
++        // mib-cluster-map A3 8V P5153 build: leaving the screen with a menu key closes the page
++        p.row(0).disconnecting();
++        run();
++        check(!p.isOpen() && visibleRows(p) == 0 && p.row(-1).isVisible(), "left with a menu key: closed");
++        check(count(factoryState(p)) == 9, "left with a menu key: factory rows back");
++        p.row(-1).disconnecting();
++        run();
++        check(!p.isOpen(), "leaving while closed changes nothing");
++        key(p.row(-1), 17);
++        check(p.isOpen() && visibleRows(p) == 2, "opens again at its rows");
 +        check(key(p.row(0), 15).isConsumed() && !p.isOpen(), "Back from the one app's rows closes");
          check(visibleRows(p) == 0 && p.row(-1).isVisible(), "our rows are gone, the entry is there");
          check(count(factoryState(p)) == 9, "factory rows back, with the one the car switched on");

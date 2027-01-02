@@ -29,7 +29,7 @@ done
 to=$D/settings/audi-p5153
 mkdir -p "$to/apps"
 P5153_JAR=$ROOT/settings/p5153/MibSettings-p5153.jar
-P5153_SHA=d6920119f6f8a6672c9c457f68927a1b757350804f20059b5fe3be4fd6271832
+P5153_SHA=83f9d20b94e5d487b7ab7e6d19c5b99e12aa6c10af432c1ab7a1ddcaf34de159
 [ "$(shasum -a 256 "$P5153_JAR" | cut -d' ' -f1)" = "$P5153_SHA" ] || { echo "REJECTED: $P5153_JAR is not the pinned build"; exit 1; }
 cp "$P5153_JAR" "$D/settings/audi/install.sh" "$D/settings/audi/uninstall.sh" \
     "$D/settings/audi/status.sh" "$D/settings/audi/mset.sh" "$to/"

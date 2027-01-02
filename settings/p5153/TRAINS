@@ -1,4 +1,4 @@
 # Audi A3 8V P5153 (mib-cluster-map fork): the page built for this train from mib2h-settings
 # 863e3ab with settings/p5153/mib2h-settings-p5153.patch (entry "Cluster Options", one app
-# opens straight into its rows). RefCheck, Verify and host tests pass against P5153's lsd.jxe.
+# opens straight into its rows, leaving the screen closes it). RefCheck, Verify and host tests pass against P5153's lsd.jxe.
 MHI2_ER_AU37x_P5153 MibSettings-p5153.jar
